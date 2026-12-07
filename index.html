@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yixuan Wang · Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Long+Cang&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and personal, a student showing a teacher their work
+   IDEA: a rice-paper handscroll over a misty mint lake; each assignment is a mounted leaf
+   PICTURE: the lake background with floating islands; each leaf is mostly screenshots and video
+   COLOUR and TYPE: mint paper, ink blue, pine green, one seal red; Cormorant Garamond + Noto Serif, Long Cang accents
+   LAYOUT: short intro screen, section links, five leaves in class order, then the process timeline */
+:root{color-scheme:light dark;--ink:light-dark(#2f4a59,#dbece6);--ink2:light-dark(#26543e,#9fd4bd);--soft:light-dark(#557a74,#a9c7bf);--paper:light-dark(rgba(250,253,251,.88),rgba(22,38,36,.88));--line:light-dark(rgba(38,84,62,.2),rgba(160,210,190,.22));--seal:#b8463c;--well:light-dark(#e7f1ed,#0f1c1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:16.5px/1.7 'Noto Serif',Georgia,serif;overflow-x:clip;background:light-dark(#d6ece5,#1b2e29) url(img/bg.jpg) center bottom/cover no-repeat fixed}
+:root[data-theme=dark] body{background-blend-mode:multiply}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{background-blend-mode:multiply}}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+a{color:var(--ink2)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink2);outline-offset:2px}
+#hero{position:relative;min-height:88svh;display:grid;place-items:center;padding:80px max(5vw,16px) 90px;overflow:hidden}
+.card0{position:relative;z-index:2;max-width:560px;text-align:center;background:var(--paper);border:1px solid rgba(255,255,255,.6);border-radius:16px;padding:30px clamp(22px,4vw,44px) 26px;box-shadow:0 14px 40px rgba(30,70,60,.12);backdrop-filter:blur(5px)}
+.card0 .brush{font:400 clamp(40px,6vw,64px)/1.1 'Long Cang',cursive;color:var(--ink2)}
+.card0 h1{font-size:clamp(28px,3.6vw,40px);margin:6px 0 12px}
+.card0 p{margin:0 auto;max-width:44ch;font-size:17px}
+.seal{display:inline-block;margin-top:16px;border:2px solid var(--seal);color:var(--seal);border-radius:6px;font:400 22px/1 'Long Cang',cursive;padding:6px 8px;transform:rotate(-4deg)}
+.isl{position:absolute;z-index:1;filter:drop-shadow(0 18px 14px rgba(40,80,70,.16));animation:float 7s ease-in-out infinite;pointer-events:none}
+.isl.a{width:clamp(120px,17vw,260px);left:4%;top:12%}
+.isl.b{width:clamp(110px,15vw,230px);right:5%;top:18%;animation-delay:-2s}
+.isl.c{width:clamp(70px,9vw,140px);left:14%;bottom:14%;animation-delay:-4s}
+.isl.d{width:clamp(90px,12vw,190px);right:12%;bottom:11%;animation-delay:-5s}
+@keyframes float{50%{translate:0 -12px}}
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;color:var(--ink);text-decoration:none;font-size:15px;text-align:center}
+.cue span{display:block;font-size:22px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 6px}}
+@media(max-width:700px){.isl.c,.isl.d{display:none}.isl.a{top:3%;left:2%}.isl.b{top:auto;bottom:4%;right:3%}}
+nav{position:sticky;top:0;z-index:6;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:light-dark(rgba(238,247,243,.9),rgba(18,32,30,.9));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:15px}
+nav a:hover{background:rgba(61,90,108,.1)}
+@media(max-width:900px){nav{position:static}}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.shead{max-width:1180px;margin:0 auto 34px;text-align:center}
+.shead h2{font-size:clamp(34px,5vw,52px)}
+.shead .brush{font:400 30px 'Long Cang',cursive;color:var(--ink2)}
+#coursework{background:linear-gradient(light-dark(rgba(240,248,245,.55),rgba(16,30,28,.6)),light-dark(rgba(232,245,240,.8),rgba(16,30,28,.8)))}
+.leaf{max-width:1080px;margin:0 auto 40px;background:var(--paper);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:0 12px 34px rgba(30,70,60,.1);padding:26px clamp(18px,3vw,34px)}
+.lh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.leaf h3{font-size:clamp(30px,3.4vw,40px)}
+.zh{font:400 24px 'Long Cang',cursive;color:var(--soft)}
+.when{font-size:14px;color:var(--soft);margin-left:auto}
+.leaf p{margin:8px 0 16px;max-width:66ch}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px}
+.gal figure{flex:0 0 auto;height:300px;scroll-snap-align:start;margin:0;position:relative}
+.gal img,.gal video{height:calc(100% - 26px);width:auto;max-width:80vw;display:block;border-radius:12px;box-shadow:0 6px 16px rgba(30,70,60,.14);background:var(--well)}
+.gal img{cursor:zoom-in}
+.gal video{width:min(480px,80vw);object-fit:contain;background:#000}
+.gal figcaption{font-size:13.5px;color:var(--soft);text-align:center;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gal .lnk{height:calc(100% - 26px);width:240px;display:grid;place-items:center;text-align:center;border-radius:12px;background:var(--well);border:1px dashed var(--line);padding:16px;text-decoration:none;font-size:17px}
+.gal .rm{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2f4a59;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+@media(max-width:600px){.gal figure{height:230px}}
+.tools{display:none;margin-top:10px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.15))}
+body.editor .tools{display:block}
+.tools .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools label.up{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--ink);color:light-dark(#f4faf7,#14231f);font-size:15px;cursor:pointer}
+.tools input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.tools input[type=url]{flex:1 1 220px;font:16px inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:light-dark(#fff,#0f1c1a);color:var(--ink)}
+.tools button{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-size:15px}
+.tools .st{font-size:14px;color:var(--soft);margin-top:6px;min-height:1.4em}
+.tools .st.err{color:var(--seal)}
+.codes{margin-top:6px;display:grid;gap:8px}
+.codes:empty{display:none}
+details.code{border:1px solid var(--line);border-radius:10px;background:light-dark(#f1f6f3,#101c1b)}
+details.code summary{cursor:pointer;padding:10px 14px;font-size:15px;color:var(--ink2);display:flex;align-items:center;gap:10px;min-height:44px}
+details.code summary .nm{flex:1;overflow-wrap:anywhere}
+details.code pre{margin:0;padding:14px 16px;overflow:auto;max-height:420px;border-top:1px solid var(--line);font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);tab-size:4}
+details.code .cbtn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:2px 10px;font-size:13px;min-height:32px}
+.log{margin:18px 0 6px;border-top:1px dashed var(--line);padding-top:14px}
+.log h4{margin:0 0 10px;font:600 24px 'Cormorant Garamond',serif;color:var(--ink2)}
+.le{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.le:last-child{border-bottom:0}
+.le .d{font:600 20px/1.2 'Cormorant Garamond',serif;color:var(--ink)}
+.le p{margin:0 0 8px}
+.le .pics{display:flex;gap:10px;flex-wrap:wrap}
+.le figure{margin:0;cursor:zoom-in}
+.le img{height:150px;width:auto;max-width:100%;border-radius:8px;display:block;box-shadow:0 4px 12px rgba(30,70,60,.12)}
+@media(max-width:600px){.le{grid-template-columns:minmax(0,1fr);gap:4px}.le img{height:120px}}
+.ownernote{display:none;max-width:1080px;margin:0 auto 24px;font-size:14px;color:var(--soft);text-align:center}
+body.editor .ownernote{display:block}
+#process{background:linear-gradient(light-dark(rgba(232,245,240,.8),rgba(16,30,28,.8)),light-dark(rgba(240,248,245,.6),rgba(16,30,28,.6)))}
+.tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.tabs button{font:600 20px 'Cormorant Garamond',serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 20px;min-height:44px}
+.tabs button.on{background:var(--ink);color:light-dark(#f4faf7,#14231f)}
+.line{position:relative;max-width:1100px;margin:0 auto}
+.line:before{content:"";position:absolute;left:150px;top:6px;bottom:6px;border-left:3px dotted var(--line)}
+.ev{position:relative;display:grid;grid-template-columns:130px minmax(0,1fr);gap:50px;margin:0 0 30px}
+.ev .d{text-align:right;font:600 24px/1.1 'Cormorant Garamond',serif;color:var(--ink2);padding-top:6px}
+.ev:before{content:"";position:absolute;left:143px;top:14px;width:14px;height:14px;border-radius:50%;background:light-dark(#f4faf7,#14231f);border:3px solid var(--ink)}
+.ev .c{background:var(--paper);border:1px solid rgba(255,255,255,.6);border-radius:14px;padding:14px 20px;box-shadow:0 8px 24px rgba(30,70,60,.08)}
+.ev p{margin:0 0 10px}
+.pics{display:flex;gap:12px;flex-wrap:wrap}
+.pics figure{margin:0;cursor:zoom-in;width:190px;max-width:100%}
+.pics img{width:100%;height:140px;object-fit:cover;border-radius:8px;display:block}
+.pics figcaption{font-size:13px;color:var(--soft);text-align:center;margin-top:4px}
+@media(max-width:700px){.line:before{left:14px}.ev{grid-template-columns:minmax(0,1fr);gap:6px;padding-left:36px}.ev:before{left:7px}.ev .d{text-align:left}}
+footer{padding:36px max(5vw,16px) 56px;text-align:center;font-size:14px;color:var(--soft);background:light-dark(rgba(232,245,240,.85),rgba(16,30,28,.85))}
+footer p{max-width:66ch;margin:6px auto}
+#lb{position:fixed;inset:0;background:rgba(18,36,32,.84);display:none;align-items:center;justify-content:center;z-index:21;cursor:zoom-out;padding:3vh}
+#lb.show{display:flex}#lb img{max-width:94vw;max-height:94vh;border-radius:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header id="hero">
+  <img class="isl a" src="img/zushidian.png" alt="">
+  <div class="card0">
+    <div class="brush">Yixuan Wang</div>
+    <h1>My Creative Coding Work</h1>
+    <p>Hi, I'm Yixuan Wang. I study Film Scoring at the University of Miami. This is everything I made in Creative Coding (Unity) this fall.</p>
+  </div>
+</header>
+<nav aria-label="Sections">
+  <a href="#trivia">Trivia</a><a href="#magic8">Magic 8 Ball</a><a href="#mixmatch">Mix &amp; Match</a><a href="#cloudtemple">Cloud Temple</a><a href="#nineheavens">Nine Heavens</a>
+</nav>
+
+<section id="coursework" class="band">
+  <div class="shead"><div class="brush">课业</div><h2>Coursework</h2></div>
+  <div id="leaves"></div>
+</section>
+
+
+
+<div id="lb"><img alt=""></div>
+
+<script src="baked.js"></script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I=(src,cap)=>({src:'img/cw/'+src+'.jpg',cap});
+const W=[
+ {k:'trivia',t:'Animal Trivia',zh:'',d:'Sep 3 – Sep 8',p:'My first Unity script. It asks four questions about Chinese culture, like “What drink is China famous for?”. You type your answer, and the game keeps your score until the end.',img:[]},
+ {k:'magic8',t:'Magic 8 Ball',zh:'',d:'Sep 10 – Sep 15',p:'You press Shake, the ball shakes, and it gives you a random answer. I added my own answers so there are 10 in total, like “Maybe” and “Without a doubt”.',img:[]},
+ {k:'mixmatch',t:'Mix & Match',zh:'',d:'Sep 17',p:'Pick one animal from each side and press Generate to see the mash-up. I finished all nine combinations and added a start screen.',img:[I('mm-dragonlion','Dragon + Lion'),I('mm-eaglepanda','Eagle + Panda'),I('mm-turtleshark','Turtle + Shark')]},
+ {k:'cloudtemple',t:'Cloud Temple',zh:'云上庙',d:'Project 1 · Oct 1',p:'A small temple app for a calm break. You can draw a fortune lot, light a stick of incense as a timer, or chant along with a scrolling sutra.',img:[I('ct-01','Opening'),I('ct-02',"Masters' Hall"),I('ct-03','Draw a Lot'),I('ct-04a','Incense Timer'),I('ct-04b','Chanting Timer'),I('m8','Fortune sticks, landscape version')]},
+ {k:'nineheavens',t:'Nine Heavens',zh:'九重天',d:'Project 2 · Nov 5',p:'A 3D world. You follow a crane to an old sect, take a spirit root test, then walk around a garden collecting qi. At 15 qi the Moon Gate opens and you reach the ending.',img:[I('nh-game-map','The Nine Heavens map')],
+  log:[
+   {d:'Oct 29',p:'Wrote the creative brief. The first idea was called “Seeking the Dao”: a seeker follows a crane into an old sect.',img:['tl/p2a','tl/p2b']},
+   {d:'Nov 26–27',p:'Designed the spirit root test screen in three styles, then worked on the opening screen until I liked the blue-green one.',img:['tl/p2c','tl/p2e','tl/p2g']},
+   {d:'Dec 3',p:'Turned the map into 3D floating islands. Changed the island shapes, rebuilt the cloud stairs, and kept adjusting until version 12.',img:['cw/nh-l-map1','cw/nh-l-map5','cw/nh-l-stair']}]}];
+const leaves=document.getElementById('leaves');
+leaves.innerHTML=W.map(w=>`<article class="leaf" id="${w.k}">
+ <div class="lh"><h3>${esc(w.t)}</h3>${w.zh?`<span class="zh">${w.zh}</span>`:''}<span class="when">${esc(w.d)}</span></div>
+ <p>${esc(w.p)}</p>
+ <div class="gal" data-k="${w.k}"></div>
+ <div class="codes" data-c="${w.k}"></div>
+ ${w.log?`<div class="log"><h4>Process log</h4>${w.log.map(e=>`<div class="le"><div class="d">${e.d}</div><div><p>${esc(e.p)}</p><div class="pics">${e.img.map(i=>`<figure data-src="img/${i}.jpg"><img src="img/${i}.jpg" alt="" loading="lazy"></figure>`).join('')}</div></div></div>`).join('')}</div>`:''}
+</article>`).join('');
+
+const BK=window.BAKED||{media:{},code:{}};const code=Object.assign({},BK.code);
+function renderCode(k){const c=leaves.querySelector(`[data-c="${k}"]`);c.innerHTML=(code[k]||[]).map((f,i)=>`<details class="code"><summary><span class="nm">${esc(f.name)}</span><button class="cbtn" data-copy="${k}" data-i="${i}">Copy</button>${editor?`<button class="cbtn" data-rmc="${k}" data-i="${i}" >Delete</button>`:''}</summary><pre>${esc(f.text)}</pre></details>`).join('')}
+const media=Object.assign({},BK.media);let editor=false,db=null,assets=null;
+function render(k){
+ const w=W.find(x=>x.k===k),g=leaves.querySelector(`.gal[data-k="${k}"]`);
+ const ups=(media[k]||[]).map((m,i)=>{
+  const rm=editor?`<button class="rm" data-rm="${k}" data-i="${i}" aria-label="Remove">×</button>`:'';
+  const cap=esc(m.name||'');
+  const u=m.src||('/_blob/'+encodeURIComponent(m.id));
+  if(m.kind==='video')return `<figure><video src="${esc(u)}" controls playsinline preload="metadata"></video><figcaption>${cap}</figcaption>${rm}</figure>`;
+  if(m.kind==='image')return `<figure data-src="${esc(u)}"><img src="${esc(u)}" alt="${cap}"><figcaption>${cap}</figcaption>${rm}</figure>`;
+  if(m.kind==='link'&&/^https:\/\//.test(m.url))return `<figure><a class="lnk" href="${esc(m.url)}" target="_blank" rel="noopener">▶ Watch the video</a><figcaption>${cap}</figcaption>${rm}</figure>`;
+  return '';}).join('');
+ const imgs=w.img.map(i=>`<figure data-src="${i.src}"><img src="${i.src}" alt="${esc(i.cap)}" loading="lazy"><figcaption>${esc(i.cap)}</figcaption></figure>`).join('');
+ g.innerHTML=ups+imgs;g.style.display=(ups||imgs)?'':'none';
+}
+W.forEach(w=>{render(w.k);renderCode(w.k)});
+
+const lb=document.getElementById('lb');
+const zoom=e=>{const f=e.target.closest('figure[data-src]');if(!f||e.target.closest('.rm'))return;lb.querySelector('img').src=f.dataset.src;lb.classList.add('show')};
+leaves.addEventListener('click',zoom);lb.addEventListener('click',()=>lb.classList.remove('show'));
+addEventListener('keydown',e=>{if(e.key=='Escape')lb.classList.remove('show')});
+
+const st=(k,msg,err)=>{const el=leaves.querySelector(`[data-st="${k}"]`);el.textContent=msg;el.classList.toggle('err',!!err)};
+async function save(k,list,okMsg){
+ try{await db.doc('media/'+k).set({items:list,updated:Date.now()});media[k]=list;render(k);st(k,okMsg)}
+ catch(e){st(k,'Could not save: '+(e&&e.message||'try again'),true)}
+}
+async function saveCode(k,list,msg){
+ try{await db.doc('code/'+k).set({files:list,updated:Date.now()});code[k]=list;renderCode(k);st(k,msg)}
+ catch(e){st(k,'Could not save: '+(e&&e.message||'the files may be too big'),true)}
+}
+leaves.addEventListener('change',async e=>{
+ if(e.target.dataset.code){const k=e.target.dataset.code,fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  const add=[];for(const f of fs){if(f.size>150*1024){st(k,f.name+' is too big (over 150 KB).',true);return}add.push({name:f.name,text:await f.text()})}
+  const list=(code[k]||[]).filter(x=>!add.some(a=>a.name===x.name)).concat(add);
+  await saveCode(k,list,add.length+' code file'+(add.length>1?'s':'')+' added.');return}
+
+ const inp=e.target;if(inp.type!=='file'||!inp.files[0])return;const k=inp.dataset.k,f=inp.files[0];inp.value='';
+ if(/\.mov$/i.test(f.name)||f.type==='video/quicktime'){st(k,'MOV videos do not play in most browsers. Convert it to MP4 first, then upload the MP4.',true);return}
+ if(f.size>20*1024*1024){st(k,`This file is ${(f.size/1048576).toFixed(0)} MB. The limit is 20 MB, so compress it or paste a YouTube / Drive link.`,true);return}
+ st(k,'Uploading '+f.name+'…');
+ try{const r=await assets.upload(f);const kind=f.type.startsWith('video')?'video':'image';
+  await save(k,[...(media[k]||[]),{kind,id:r.id,name:f.name.replace(/\.[^.]+$/,''),at:Date.now()}],'Uploaded.')}
+ catch(err){st(k,'Upload failed: '+(err&&err.message||'try again'),true)}
+});
+leaves.addEventListener('click',e=>{
+ const cp=e.target.closest('[data-copy]');
+ if(cp){e.preventDefault();const f=(code[cp.dataset.copy]||[])[+cp.dataset.i];navigator.clipboard.writeText(f?f.text:'').then(()=>{cp.textContent='Copied'},()=>{cp.textContent='Select to copy'});setTimeout(()=>cp.textContent='Copy',1500);return}
+ const rc=e.target.closest('[data-rmc]');
+ if(rc){e.preventDefault();const k=rc.dataset.rmc,list=(code[k]||[]).slice();list.splice(+rc.dataset.i,1);saveCode(k,list,'Removed.');return}
+ const a=e.target.closest('[data-add]');
+ if(a){const k=a.dataset.add,inp=leaves.querySelector(`input[type=url][data-k="${k}"]`),u=inp.value.trim();
+  if(!/^https:\/\//.test(u)){st(k,'Paste a full link that starts with https://',true);return}
+  inp.value='';save(k,[...(media[k]||[]),{kind:'link',url:u,name:'Video',at:Date.now()}],'Link added.');return}
+ const r=e.target.closest('[data-rm]');
+ if(r){const k=r.dataset.rm,i=+r.dataset.i,list=(media[k]||[]).slice(),m=list.splice(i,1)[0];
+  save(k,list,'Removed.').then(()=>{if(m&&m.id&&assets)assets.delete(m.id).catch(()=>{})})}
+});
+
+
+
+}
+</script>
+</body>
+</html>
