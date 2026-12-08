@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Yixuan Wang · Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Long+Cang&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Long+Cang&amp;family=Noto+Serif:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet and personal, a student showing a teacher their work
    IDEA: a rice-paper handscroll over a misty mint lake; each assignment is a mounted leaf
@@ -129,100 +128,962 @@ footer p{max-width:66ch;margin:6px auto}
 
 <section id="coursework" class="band">
   <div class="shead"><div class="brush">课业</div><h2>Coursework</h2></div>
-  <div id="leaves"></div>
+  <div id="leaves"><article class="leaf" id="trivia">
+ <div class="lh"><h3>Animal Trivia</h3><span class="when">Sep 3 – Sep 8</span></div>
+ <p>My first Unity script. It asks four questions about Chinese culture, like “What drink is China famous for?”. You type your answer, and the game keeps your score until the end.</p>
+ <div class="gal" data-k="trivia"><figure><video src="video/Trivia.mp4" controls="" playsinline="" preload="metadata"></video><figcaption>Trivia gameplay</figcaption></figure></div>
+ <div class="codes" data-c="trivia"><details class="code"><summary><span class="nm">Trivia.cs</span><button class="cbtn" data-copy="trivia" data-i="0">Copy</button></summary><pre>using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class Trivia : MonoBehaviour
+{
+    [SerializeField] TMP_Text questionOutput;
+    [SerializeField] TMP_InputField answerInput;
+    [SerializeField] Button submitButton;
+
+    string currentAnswer = "panda";
+    int currentQuestionIndex = 0;
+    int score = 0;
+
+    void Start()
+    {
+        submitButton.onClick.AddListener(SubmitAnswer);
+        questionOutput.text = "What animal is the national treasure of China?";
+    }
+
+    void SubmitAnswer()
+    {
+        string answer = answerInput.text;
+        Debug.Log("Submitted Answer: " + answer);
+
+        if (answer.ToLower() == currentAnswer)
+        {
+            AddScore();
+            Debug.Log("Correct!");
+        }
+        else
+        {
+            Debug.Log("Incorrect. The correct answer is: " + currentAnswer + ".");
+        }
+
+        answerInput.text = "";
+        currentQuestionIndex = currentQuestionIndex + 1;
+        nextQuestion(currentQuestionIndex);
+    }
+
+    void AddScore()
+    {
+        score = score + 1;
+    }
+
+    void nextQuestion(int questionIndex)
+    {
+        if (questionIndex == 1)
+        {
+            questionOutput.text = "What drink is China famous for?";
+            currentAnswer = "tea";
+        }
+        else if (questionIndex == 2)
+        {
+            questionOutput.text = "What do people eat at Mid-Autumn Festival?";
+            currentAnswer = "mooncake";
+        }
+        else if (questionIndex == 3)
+        {
+            questionOutput.text = "What color means good luck in China?";
+            currentAnswer = "red";
+        }
+        else
+        {
+            questionOutput.text = "Trivia completed! Your score is: " + score + "/4";
+            submitButton.interactable = false;
+        }
+    }
+}
+</pre></details></div>
+ 
+</article><article class="leaf" id="magic8">
+ <div class="lh"><h3>Magic 8 Ball</h3><span class="when">Sep 10 – Sep 15</span></div>
+ <p>You press Shake, the ball shakes, and it gives you a random answer. I added my own answers so there are 10 in total, like “Maybe” and “Without a doubt”.</p>
+ <div class="gal" data-k="magic8"><figure><video src="video/Magic8.mp4" controls="" playsinline="" preload="metadata"></video><figcaption>Magic 8 Ball gameplay</figcaption></figure></div>
+ <div class="codes" data-c="magic8"><details class="code"><summary><span class="nm">magic8ball.cs</span><button class="cbtn" data-copy="magic8" data-i="0">Copy</button></summary><pre>using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class magic8ball : MonoBehaviour
+{
+    
+    [SerializeField] Button ShakeButton;
+    [SerializeField] TMP_Text outputText;
+
+    [SerializeField] Animator animator;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        ShakeButton.onClick.AddListener(() =&gt; {
+            animator.Play("shake");
+            // 【我加的】范围从 (0, 6) 改成 (0, 10)：会得到 0～9，最大值 10 取不到
+            int randomNumber = Random.Range(0, 10);
+            //Random.Range is exclusive of the max value
+            Debug.Log(randomNumber);
+            //chooseAnswer(randomNumber);
+            outputText.text = getAnswer(randomNumber);
+        });
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    void chooseAnswer(int index)
+    {
+        if(index == 0)
+        {
+            outputText.text = "Yes";
+        }
+        else if(index == 1)
+        {
+            outputText.text = "No";
+        }
+        else
+        {
+            outputText.text = "I don't know";
+        }
+    }
+
+    string getAnswer(int index)
+    {
+        if(index == 0)
+        {
+            return "Yes";
+        }
+        else if(index == 1)
+        {
+            return "No";
+        }
+        // ===== 以下是我自己加的 else if（作业部分）=====
+        else if(index == 2)
+        {
+            return "Maybe";
+        }
+        else if(index == 3)
+        {
+            return "Ask again later";
+        }
+        else if(index == 4)
+        {
+            return "Definitely";
+        }
+        else if(index == 5)
+        {
+            return "Good luck!";
+        }
+        else if(index == 6)
+        {
+            return "Don't count on it";
+        }
+        else if(index == 7)
+        {
+            return "Without a doubt";
+        }
+        else if(index == 8)
+        {
+            return "Better not tell you now";
+        }
+        // ===== 我加的到这里结束 =====
+        else    // 剩下的（9）显示这一句
+        {
+            return "I don't know";
+        }
+    }
+}
+</pre></details></div>
+ 
+</article><article class="leaf" id="mixmatch">
+ <div class="lh"><h3>Mix &amp; Match</h3><span class="when">Sep 17</span></div>
+ <p>Pick one animal from each side and press Generate to see the mash-up. I finished all nine combinations and added a start screen.</p>
+ <div class="gal" data-k="mixmatch"><figure><video src="video/MixMatch.mp4" controls="" playsinline="" preload="metadata"></video><figcaption>Mix &amp; Match gameplay</figcaption></figure><figure data-src="img/cw/mm-dragonlion.jpg"><img src="img/cw/mm-dragonlion.jpg" alt="Dragon + Lion" loading="lazy"><figcaption>Dragon + Lion</figcaption></figure><figure data-src="img/cw/mm-eaglepanda.jpg"><img src="img/cw/mm-eaglepanda.jpg" alt="Eagle + Panda" loading="lazy"><figcaption>Eagle + Panda</figcaption></figure><figure data-src="img/cw/mm-turtleshark.jpg"><img src="img/cw/mm-turtleshark.jpg" alt="Turtle + Shark" loading="lazy"><figcaption>Turtle + Shark</figcaption></figure></div>
+ <div class="codes" data-c="mixmatch"><details class="code"><summary><span class="nm">Mixmatch.cs</span><button class="cbtn" data-copy="mixmatch" data-i="0">Copy</button></summary><pre>using UnityEngine;
+using UnityEngine.UI;
+
+public class AnimalMashUp : MonoBehaviour
+{
+    // Column 1 buttons (first animal)
+    [SerializeField] Button dragon;
+    [SerializeField] Button eagle;
+    [SerializeField] Button turtle;
+
+    // Column 2 buttons (second animal)
+    [SerializeField] Button shark;
+    [SerializeField] Button panda;
+    [SerializeField] Button lion;
+
+    // Generate button and the image that shows the result
+    [SerializeField] Button generateButton;
+    [SerializeField] Image mashUpImage;
+
+    // The two animals the player picked (empty until a button is clicked)
+    string animal1 = "";
+    string animal2 = "";
+
+    // One sprite for each of the 9 combinations (3 x 3)
+    [SerializeField] Sprite dragonLionSprite;
+    [SerializeField] Sprite dragonPandaSprite;
+    [SerializeField] Sprite dragonSharkSprite;
+    [SerializeField] Sprite eagleLionSprite;
+    [SerializeField] Sprite eaglePandaSprite;
+    [SerializeField] Sprite eagleSharkSprite;
+    [SerializeField] Sprite turtleLionSprite;
+    [SerializeField] Sprite turtlePandaSprite;
+    [SerializeField] Sprite turtleSharkSprite;
+
+    void Start()
+    {
+        // Column 1 buttons store their name in animal1
+        dragon.onClick.AddListener(() =&gt; { animal1 = "dragon"; });
+        eagle.onClick.AddListener(() =&gt; { animal1 = "eagle"; });
+        turtle.onClick.AddListener(() =&gt; { animal1 = "turtle"; });
+
+        // Column 2 buttons store their name in animal2
+        shark.onClick.AddListener(() =&gt; { animal2 = "shark"; });
+        panda.onClick.AddListener(() =&gt; { animal2 = "panda"; });
+        lion.onClick.AddListener(() =&gt; { animal2 = "lion"; });
+
+        // Generate asks GenerateMashUp for the matching sprite and shows it
+        generateButton.onClick.AddListener(() =&gt;
+        {
+            Sprite result = GenerateMashUp(animal1, animal2);
+            if (result != null)
+            {
+                mashUpImage.sprite = result;
+            }
+            else
+            {
+                Debug.Log("Pick one animal from each column first!");
+            }
+        });
+    }
+
+    // Returns the mashup sprite for the two chosen animals.
+    // &amp;&amp; means "and": both conditions must be true.
+    Sprite GenerateMashUp(string animal1, string animal2)
+    {
+        // Dragon combinations
+        if (animal1 == "dragon" &amp;&amp; animal2 == "lion")
+        {
+            return dragonLionSprite;
+        }
+        else if (animal1 == "dragon" &amp;&amp; animal2 == "panda")
+        {
+            return dragonPandaSprite;
+        }
+        else if (animal1 == "dragon" &amp;&amp; animal2 == "shark")
+        {
+            return dragonSharkSprite;
+        }
+        // Eagle combinations
+        else if (animal1 == "eagle" &amp;&amp; animal2 == "lion")
+        {
+            return eagleLionSprite;
+        }
+        else if (animal1 == "eagle" &amp;&amp; animal2 == "panda")
+        {
+            return eaglePandaSprite;
+        }
+        else if (animal1 == "eagle" &amp;&amp; animal2 == "shark")
+        {
+            return eagleSharkSprite;
+        }
+        // Turtle combinations
+        else if (animal1 == "turtle" &amp;&amp; animal2 == "lion")
+        {
+            return turtleLionSprite;
+        }
+        else if (animal1 == "turtle" &amp;&amp; animal2 == "panda")
+        {
+            return turtlePandaSprite;
+        }
+        else if (animal1 == "turtle" &amp;&amp; animal2 == "shark")
+        {
+            return turtleSharkSprite;
+        }
+        // Not both animals picked yet
+        else
+        {
+            return null;
+        }
+    }
+}
+</pre></details></div>
+ 
+</article><article class="leaf" id="cloudtemple">
+ <div class="lh"><h3>Cloud Temple</h3><span class="zh">云上庙</span><span class="when">Project 1 · Oct 1</span></div>
+ <p>A small temple app for a calm break. You can draw a fortune lot, light a stick of incense as a timer, or chant along with a scrolling sutra.</p>
+ <div class="gal" data-k="cloudtemple"><figure><video src="video/CloudTemple.mp4" controls="" playsinline="" preload="metadata"></video><figcaption>Cloud Temple walkthrough</figcaption></figure><figure data-src="img/cw/ct-01.jpg"><img src="img/cw/ct-01.jpg" alt="Opening" loading="lazy"><figcaption>Opening</figcaption></figure><figure data-src="img/cw/ct-02.jpg"><img src="img/cw/ct-02.jpg" alt="Masters' Hall" loading="lazy"><figcaption>Masters' Hall</figcaption></figure><figure data-src="img/cw/ct-03.jpg"><img src="img/cw/ct-03.jpg" alt="Draw a Lot" loading="lazy"><figcaption>Draw a Lot</figcaption></figure><figure data-src="img/cw/ct-04a.jpg"><img src="img/cw/ct-04a.jpg" alt="Incense Timer" loading="lazy"><figcaption>Incense Timer</figcaption></figure><figure data-src="img/cw/ct-04b.jpg"><img src="img/cw/ct-04b.jpg" alt="Chanting Timer" loading="lazy"><figcaption>Chanting Timer</figcaption></figure><figure data-src="img/cw/m8.jpg"><img src="img/cw/m8.jpg" alt="Fortune sticks, landscape version" loading="lazy"><figcaption>Fortune sticks, landscape version</figcaption></figure></div>
+ <div class="codes" data-c="cloudtemple"><details class="code"><summary><span class="nm">PageManager.cs</span><button class="cbtn" data-copy="cloudtemple" data-i="0">Copy</button></summary><pre>using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CloudTempleEN
+{
+    // Page manager: shows exactly one page at a time.
+    // 0 = Opening   1 = Masters' Hall   2 = Fortune   3 = Incense Timer   4 = Chant &amp; Calm
+    public class PageManager : MonoBehaviour
+    {
+        [SerializeField] List&lt;GameObject&gt; pages;      // the 5 page objects, in order
+        [SerializeField] List&lt;Button&gt; goButtons;      // every button that jumps to another page
+        [SerializeField] List&lt;int&gt; goTargets;         // target page of each button (same order as goButtons)
+
+        void Start()
+        {
+            for (int i = 0; i &lt; goButtons.Count; i++)
+            {
+                int target = goTargets[i];   // copy first, otherwise every lambda would use the last value
+                goButtons[i].onClick.AddListener(() =&gt; ShowPage(target));
+            }
+            ShowPage(0);
+        }
+
+        public void ShowPage(int index)
+        {
+            for (int i = 0; i &lt; pages.Count; i++)
+            {
+                pages[i].SetActive(i == index);
+            }
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">FortuneSticks.cs</span><button class="cbtn" data-copy="cloudtemple" data-i="1">Copy</button></summary><pre>using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+namespace CloudTempleEN
+{
+    // Fortune page: the lots live in Lists; "Shake" wobbles the tube, picks one at random and logs it in a record List
+    public class FortuneSticks : MonoBehaviour
+    {
+        [SerializeField] Button shakeButton;
+        [SerializeField] RectTransform tube;      // the lot tube (the card is its child, so it wobbles together)
+        [SerializeField] TMP_Text outputText;     // the fortune text on the card
+        [SerializeField] TMP_Text recordText;     // bottom line: lots drawn today
+        [SerializeField] AudioSource shakeSound;  // shaking sound
+
+        // three Lists: title, "do" and "avoid"; same index = same lot
+        List&lt;string&gt; names = new List&lt;string&gt; { "Good Fortune Arrives", "Icing on the Cake", "Smooth Sailing", "It All Falls Into Place", "Slow and Steady Wins", "Perfect Harmony",
+                                                "Riding High", "Peaceful Days", "Clouds Part, Moon Shines", "Go With the Flow", "Wait for Blossoms", "Sincerity Answers" };
+        List&lt;string&gt; yi    = new List&lt;string&gt; { "Do: Confess", "Do: Treat yourself", "Do: Travel", "Do: Hand in homework", "Do: Hit the books", "Do: Dinner with friends",
+                                                "Do: Buy flowers", "Do: Sleep early", "Do: Soak up sun", "Do: Slack off a little", "Do: Think twice", "Shake again" };
+        List&lt;string&gt; ji    = new List&lt;string&gt; { "Avoid: Hesitating", "Avoid: Being stingy", "Avoid: Staying in", "Avoid: Procrastinating", "Avoid: Doomscrolling", "Avoid: Leaving on read",
+                                                "Avoid: Impulse buys", "Avoid: Staying up late", "Avoid: Late-night emo", "Avoid: Overworking", "Avoid: Rushing", "" };
+
+        List&lt;string&gt; record = new List&lt;string&gt;();   // record book: one entry is Added per draw
+        int lastIndex = -1;
+        bool shaking = false;
+
+        void Start()
+        {
+            outputText.text = "Sincerity Answers\n&lt;size=60%&gt;&lt;color=#785AAA&gt;Hold your question\nTap Shake&lt;/color&gt;&lt;/size&gt;";
+            recordText.text = "One lot a day · sincerity brings answers";
+            shakeButton.onClick.AddListener(() =&gt; {
+                if (!shaking) StartCoroutine(Shake());
+            });
+        }
+
+        IEnumerator Shake()
+        {
+            shaking = true;
+            if (shakeSound != null) shakeSound.Play();
+
+            // wobble for 1.2 seconds (gentler and gentler)
+            float t = 0f;
+            while (t &lt; 1.2f)
+            {
+                t += Time.deltaTime;
+                float angle = Mathf.Sin(t * 30f) * 6f * (1f - t / 1.2f);
+                tube.localRotation = Quaternion.Euler(0, 0, angle);
+                yield return null;
+            }
+            tube.localRotation = Quaternion.identity;
+
+            int index = Random.Range(0, names.Count);                 // max is exclusive, so this gives 0 to Count-1
+            if (index == lastIndex) index = (index + 1) % names.Count; // never draw the same lot twice in a row
+            lastIndex = index;
+
+            outputText.text = names[index] + "\n&lt;size=60%&gt;&lt;color=#785AAA&gt;" + yi[index] + "\n" + ji[index] + "&lt;/color&gt;&lt;/size&gt;";
+            record.Add(names[index]);
+            recordText.text = "Lots drawn today: " + record.Count;
+            shaking = false;
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">IncenseTimer.cs</span><button class="cbtn" data-copy="cloudtemple" data-i="2">Copy</button></summary><pre>using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+namespace CloudTempleEN
+{
+    // Incense timer: set a custom length (- / + in 5 minute steps) -&gt; light the incense -&gt; the stick burns down -&gt; go draw a lot
+    public class IncenseTimer : MonoBehaviour
+    {
+        [SerializeField] Button minusButton;             // - 5 minutes
+        [SerializeField] Button plusButton;              // + 5 minutes
+        [SerializeField] Button mainButton;              // Light Incense / Pause / Resume / Draw a Lot
+        [SerializeField] TMP_Text mainButtonText;
+        [SerializeField] TMP_Text timerText;
+        [SerializeField] Image incenseStick;             // Image Type = Filled, Vertical, origin Bottom
+        [SerializeField] RectTransform smoke;            // the smoke follows the burning tip downwards
+        [SerializeField] AudioSource lightSound;         // "light incense" sound
+        [SerializeField] PageManager pageManager;
+
+        int minutes = 20;                                  // custom length in minutes (5 to 120)
+        float total = 1200f, remain = 1200f;               // seconds
+        bool burning = false, finished = false;
+        Vector2 smokeStart;
+
+        void Start()
+        {
+            smokeStart = smoke.anchoredPosition;
+            minusButton.onClick.AddListener(() =&gt; ChangeMinutes(-5));
+            plusButton.onClick.AddListener(() =&gt; ChangeMinutes(5));
+            mainButton.onClick.AddListener(() =&gt; {
+                if (finished) { pageManager.ShowPage(2); return; }   // incense finished -&gt; go draw a lot
+                if (!burning &amp;&amp; remain &gt;= total &amp;&amp; lightSound != null) lightSound.Play();
+                burning = !burning;
+                mainButtonText.text = burning ? "Pause" : "Resume";
+                UpdateView();
+            });
+            ChangeMinutes(0);
+        }
+
+        void ChangeMinutes(int delta)
+        {
+            if (burning || (remain &lt; total &amp;&amp; !finished)) return;   // cannot change while burning or paused
+            minutes = Mathf.Clamp(minutes + delta, 5, 120);
+            total = minutes * 60f;
+            remain = total;
+            finished = false;
+            mainButtonText.text = "Light Incense";
+            UpdateView();
+        }
+
+        void Update()
+        {
+            if (!burning) return;
+            remain -= Time.deltaTime;
+            if (remain &lt;= 0)
+            {
+                remain = 0;
+                burning = false;
+                finished = true;
+                mainButtonText.text = "Done · Draw a Lot";
+            }
+            UpdateView();
+        }
+
+        void UpdateView()
+        {
+            int s = Mathf.CeilToInt(remain);
+            timerText.text = (s / 3600).ToString("00") + ":" + (s % 3600 / 60).ToString("00") + ":" + (s % 60).ToString("00");
+            float burnt = 1f - remain / total;                 // how much has burnt (0 to 1)
+            incenseStick.fillAmount = 1f - burnt * 0.9f;       // a short stub stays in the burner
+            smoke.anchoredPosition = smokeStart + new Vector2(0, 260f - burnt * 580f);
+            smoke.gameObject.SetActive(burning);
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">ChantTimer.cs</span><button class="cbtn" data-copy="cloudtemple" data-i="3">Copy</button></summary><pre>using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+namespace CloudTempleEN
+{
+    // Chant &amp; Calm: the scripture is split into phrases stored in a List.
+    // The wooden fish knocks at a fixed BPM, once for every two characters, and the scroll moves on phrase by phrase.
+    public class ChantTimer : MonoBehaviour
+    {
+        [SerializeField] List&lt;TMP_Text&gt; columns;     // the 9 text columns on the scroll
+        [SerializeField] TMP_Text timerText;         // elapsed time
+        [SerializeField] TMP_Text roundText;         // Round 1 of 3
+        [SerializeField] TMP_Text progressText;      // line 14 / 95
+        [SerializeField] Image progressRing;         // Filled -&gt; Radial 360
+        [SerializeField] Image progressBar;          // Filled -&gt; Horizontal
+        [SerializeField] Button mainButton;
+        [SerializeField] TMP_Text mainButtonText;
+        [SerializeField] List&lt;Button&gt; roundButtons;  // 1x / 3x / 5x
+        [SerializeField] List&lt;Image&gt; roundImages;
+        [SerializeField] List&lt;Button&gt; speedButtons;  // slow / medium / fast
+        [SerializeField] List&lt;Image&gt; speedImages;
+        [SerializeField] List&lt;Sprite&gt; onSprites;     // 6 sprites: 3 for rounds, then 3 for speeds
+        [SerializeField] List&lt;Sprite&gt; offSprites;
+        [SerializeField] PageManager pageManager;
+        [SerializeField] AudioSource muyuSound;       // wooden fish: one knock per two characters
+
+        // The Classic of Purity and Stillness (kept in Chinese, it is the scripture itself)
+        const string fullText =
+            "老君曰：大道无形，生育天地；大道无情，运行日月；大道无名，长养万物；吾不知其名，强名曰道。夫道者：有清有浊，有动有静；天清地浊，天动地静；男清女浊，男动女静；降本流末，而生万物。清者浊之源，动者静之基；人能常清静，天地悉皆归。" +
+            "夫人神好清，而心扰之；人心好静，而欲牵之。常能遣其欲，而心自静；澄其心，而神自清；自然六欲不生，三毒消灭。所以不能者，为心未澄，欲未遣也。能遣之者：内观其心，心无其心；外观其形，形无其形；远观其物，物无其物；三者既悟，唯见于空。" +
+            "观空亦空，空无所空；所空既无，无无亦无；无无既无，湛然常寂；寂无所寂，欲岂能生？欲既不生，即是真静。真常应物，真常得性；常应常静，常清静矣。如此清静，渐入真道；既入真道，名为得道；虽名得道，实无所得；为化众生，名为得道；能悟之者，可传圣道。" +
+            "老君曰：上士无争，下士好争；上德不德，下德执德；执着之者，不名道德。众生所以不得真道者，为有妄心。既有妄心，即惊其神；既惊其神，即着万物；既着万物，即生贪求；既生贪求，即是烦恼；烦恼妄想，忧苦身心；便遭浊辱，流浪生死，常沉苦海，永失真道。真常之道，悟者自得；得悟道者，常清静矣。";
+
+
+        List&lt;string&gt; phrases = new List&lt;string&gt;();
+        List&lt;int&gt; roundOptions = new List&lt;int&gt; { 1, 3, 5 };
+        List&lt;float&gt; bpmOptions = new List&lt;float&gt; { 66f, 82f, 100f };   // wooden fish tempo (beats per minute), default 82
+
+        int current = 0, round = 1, targetRounds = 3;
+        float elapsed = 0f, beatTimer = 0f, bpm = 82f;
+        int beat = 0;   // which knock we are on inside the current phrase (one knock = two characters)
+        bool chanting = false, finished = false;
+
+        void Start()
+        {
+            foreach (string p in fullText.Split('：', '，', '；', '。', '？'))   // split at punctuation and store in the List
+            {
+                if (p.Length &gt; 0) phrases.Add(p);
+            }
+            for (int i = 0; i &lt; roundButtons.Count; i++)
+            {
+                int index = i;
+                roundButtons[i].onClick.AddListener(() =&gt; {
+                    if (chanting) return;
+                    targetRounds = roundOptions[index];
+                    Select(roundImages, 0, index);
+                    ResetChant();
+                });
+            }
+            for (int i = 0; i &lt; speedButtons.Count; i++)
+            {
+                int index = i;
+                speedButtons[i].onClick.AddListener(() =&gt; {
+                    bpm = bpmOptions[index];
+                    Select(speedImages, 3, index);
+                });
+            }
+            mainButton.onClick.AddListener(() =&gt; {
+                if (finished) { pageManager.ShowPage(2); return; }
+                chanting = !chanting;
+                if (chanting) { beatTimer = 0f; Knock(); }
+                mainButtonText.text = chanting ? "Pause" : "Resume";
+            });
+            Select(roundImages, 0, 1);
+            Select(speedImages, 3, 1);
+            ResetChant();
+        }
+
+        // the chosen button gets its "on" sprite, the others their "off" sprite
+        void Select(List&lt;Image&gt; images, int spriteOffset, int index)
+        {
+            for (int i = 0; i &lt; images.Count; i++)
+                images[i].sprite = (i == index) ? onSprites[spriteOffset + i] : offSprites[spriteOffset + i];
+        }
+
+        void ResetChant()
+        {
+            current = 0; round = 1; elapsed = 0f; beatTimer = 0f; beat = 0; finished = false; chanting = false;
+            mainButtonText.text = "Start Chanting";
+            UpdateView();
+        }
+
+        void Update()
+        {
+            if (!chanting) return;
+            elapsed += Time.deltaTime;
+            beatTimer += Time.deltaTime;
+            float secondsPerBeat = 60f / bpm;
+            if (beatTimer &gt;= secondsPerBeat)
+            {
+                beatTimer -= secondsPerBeat;
+                beat++;
+                int beatsInPhrase = (phrases[current].Length + 1) / 2;   // two characters per knock, a last odd character gets its own knock
+                if (beat &gt;= beatsInPhrase)
+                {
+                    beat = 0;
+                    if (current &lt; phrases.Count - 1) current++;
+                    else if (round &lt; targetRounds) { round++; current = 0; }
+                    else { chanting = false; finished = true; mainButtonText.text = "Draw a Lot"; }
+                }
+                if (!finished) Knock();
+            }
+            UpdateView();
+        }
+
+        // leaving the page (Back, etc.) pauses the chant, so the wooden fish stops too
+        void OnDisable()
+        {
+            if (chanting) { chanting = false; mainButtonText.text = "Resume"; }
+        }
+
+        void Knock()
+        {
+            if (muyuSound != null) muyuSound.PlayOneShot(muyuSound.clip);   // OneShot: the tail of the last knock is not cut off
+        }
+
+        void UpdateView()
+        {
+            // Scroll, read from right to left: 3 columns on the right are already chanted (light),
+            // the 4th is the current phrase (highlighted), the columns on the left are still to come.
+            for (int i = 0; i &lt; columns.Count; i++)
+            {
+                int k = i - 3;
+                int index = current - k;
+                if (index &lt; 0 || index &gt;= phrases.Count) { columns[i].text = ""; continue; }
+                string vertical = string.Join("\n", phrases[index].ToCharArray());   // TMP has no vertical text: one character per line
+                if (k == 0)
+                {
+                    // the current column: the two characters of the current knock are pink, the rest purple
+                    var sb = new System.Text.StringBuilder();
+                    string ph = phrases[index];
+                    for (int j = 0; j &lt; ph.Length; j++)
+                    {
+                        bool now = (chanting || beat &gt; 0) &amp;&amp; j / 2 == beat;
+                        sb.Append(now ? "&lt;color=#C0567F&gt;" : "&lt;color=#7A5FB8&gt;").Append(ph[j]).Append("&lt;/color&gt;");
+                        if (j &lt; ph.Length - 1) sb.Append("\n");
+                    }
+                    columns[i].text = "&lt;mark=#FFD3ECCC padding=\"14,14,10,10\"&gt;" + sb + "&lt;/mark&gt;";
+                }
+                else if (k &gt; 0) columns[i].text = "&lt;color=#B3A8DC&gt;" + vertical + "&lt;/color&gt;";
+                else columns[i].text = "&lt;color=#4A3A8E&gt;" + vertical + "&lt;/color&gt;";
+            }
+
+            int s = Mathf.FloorToInt(elapsed);
+            timerText.text = (s / 60).ToString("00") + ":" + (s % 60).ToString("00");
+            roundText.text = finished ? "Complete" : "Round " + round + " of " + targetRounds;
+            progressText.text = "Auto-scrolling · line " + (current + 1) + " / " + phrases.Count;
+            progressBar.fillAmount = current / (float)(phrases.Count - 1);
+            progressRing.fillAmount = ((round - 1) * phrases.Count + current + (finished ? 1 : 0)) / (float)(targetRounds * phrases.Count);
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">BuildCloudTempleEN.cs</span><button class="cbtn" data-copy="cloudtemple" data-i="4">Copy</button></summary><pre>// Cloud Temple (English edition) - one-click scene builder
+// Usage: new 2D project -&gt; import CloudTempleEN.unitypackage -&gt; menu Tools &gt; Cloud Temple &gt; Build (English) -&gt; press Play
+// This file must stay inside a folder named Editor (it only runs in the Unity Editor, never in the built app).
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using UnityEngine.TextCore.LowLevel;
+using TMPro;
+using CloudTempleEN;
+
+public static class BuildCloudTempleEN
+{
+    const string Root = "Assets/CloudTempleEN";
+    static TMP_FontAsset font;       // Cinzel: all English UI text
+    static TMP_FontAsset fontCn;     // MaShanZheng: the scripture columns
+
+    [MenuItem("Tools/Cloud Temple/Build (English)")]
+    public static void Build()
+    {
+        // 0. If the TextMeshPro essentials are missing, open the import window first
+        if (Resources.Load&lt;TMP_Settings&gt;("TMP Settings") == null)
+        {
+            EditorApplication.ExecuteMenuItem("Window/TextMeshPro/Import TMP Essential Resources");
+            EditorUtility.DisplayDialog("One more step",
+                "Click [Import TMP Essentials] in the window that just opened, then run the menu Tools &gt; Cloud Temple &gt; Build (English) again.\n\n(If no window appeared, use Window &gt; TextMeshPro &gt; Import TMP Essential Resources.)", "OK");
+            return;
+        }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        SetupSprites();
+        font = MakeFont("Cinzel");
+        fontCn = MakeFont("MaShanZheng");
+
+        // 1. New scene + camera
+        EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        if (Camera.main != null)
+        {
+            Camera.main.clearFlags = CameraClearFlags.SolidColor;
+            Camera.main.backgroundColor = Hex("#2e2752");
+        }
+
+        // 2. Canvas: designed for a portrait phone, 1080 x 2340
+        var canvasGO = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasGO.GetComponent&lt;Canvas&gt;().renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = canvasGO.GetComponent&lt;CanvasScaler&gt;();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1080, 2340);
+        scaler.matchWidthOrHeight = 1f;
+        Transform canvas = canvasGO.transform;
+
+        var esGO = new GameObject("EventSystem", typeof(EventSystem));
+        var newInput = System.Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+        if (newInput != null) esGO.AddComponent(newInput); else esGO.AddComponent&lt;StandaloneInputModule&gt;();
+
+        // 3. App object: page switching + background music
+        var app = new GameObject("App");
+        var pm = app.AddComponent&lt;PageManager&gt;();
+        var bgm = app.AddComponent&lt;AudioSource&gt;();
+        bgm.clip = AssetDatabase.LoadAssetAtPath&lt;AudioClip&gt;(Root + "/Audio/bgm_songbo_guqin.ogg");
+        bgm.loop = true; bgm.playOnAwake = true; bgm.volume = 0.6f;
+
+        var goButtons = new List&lt;Button&gt;();
+        var goTargets = new List&lt;int&gt;();
+        Color ink = Hex("#4a3a8e"), sub = Hex("#6d5fa8"), pink = Hex("#c0567f");
+
+        // ---------- Page 0: Opening ----------
+        var p0 = Page(canvas, "Page0_Opening", "bg_01_opening");
+        goButtons.Add(Hot(p0, "EnterTemple", 210, 2010, 660, 150)); goTargets.Add(1);
+
+        // ---------- Page 1: Masters' Hall ----------
+        var p1 = Page(canvas, "Page1_MastersHall", "bg_02_hall");
+        goButtons.Add(Hot(p1, "LeaveHall", 50, 166, 241, 94)); goTargets.Add(0);
+        goButtons.Add(Hot(p1, "GoIncense", 106, 1918, 258, 94)); goTargets.Add(3);
+        goButtons.Add(Hot(p1, "GoChant", 384, 1918, 227, 94)); goTargets.Add(4);
+        goButtons.Add(Hot(p1, "GoFortune", 631, 1918, 343, 94)); goTargets.Add(2);
+        goButtons.Add(Hot(p1, "LightIncenseBtn", 210, 2040, 660, 150)); goTargets.Add(3);
+
+        // ---------- Page 2: Fortune ----------
+        var p2 = Page(canvas, "Page2_Fortune", "bg_03_fortune");
+        goButtons.Add(Hot(p2, "BackToHall", 50, 166, 224, 94)); goTargets.Add(1);
+        var tube = Img(p2, "LotTube", "fortune_tube", 225, 639, 630, 1248);
+        tube.rectTransform.pivot = new Vector2(0.5f, 0.05f);   // pivot at the bottom so it wobbles around the base
+        tube.rectTransform.anchoredPosition += new Vector2(0, -tube.rectTransform.sizeDelta.y * 0.45f);
+        var cardText = Txt(p2, "LotText", "Sincerity Answers", 56, ink, 300, 1110, 480, 340);
+        cardText.transform.SetParent(tube.transform, true);     // the card wobbles together with the tube
+        var hint = Txt(p2, "LotRecord", "One lot a day · sincerity brings answers", 30, sub, 0, 2185, 1080, 41);
+        var shakeBtn = Hot(p2, "ShakeButton", 210, 2010, 660, 150);
+        var shakeSnd = p2.gameObject.AddComponent&lt;AudioSource&gt;();
+        shakeSnd.clip = AssetDatabase.LoadAssetAtPath&lt;AudioClip&gt;(Root + "/Audio/sfx_shake.ogg"); shakeSnd.playOnAwake = false;
+        var fs = p2.gameObject.AddComponent&lt;FortuneSticks&gt;();
+        Set(fs, "shakeButton", shakeBtn); Set(fs, "tube", tube.rectTransform); Set(fs, "outputText", cardText);
+        Set(fs, "recordText", hint); Set(fs, "shakeSound", shakeSnd);
+
+        // ---------- Page 3: Incense Timer ----------
+        var p3 = Page(canvas, "Page3_Incense", "bg_04_incense");
+        goButtons.Add(Hot(p3, "BackToHall", 50, 166, 224, 94)); goTargets.Add(1);
+        var smoke = Img(p3, "Smoke", "incense_smoke", 434, 268, 218, 922);
+        var stick = Img(p3, "Stick", "incense_stick", 527, 916, 26, 648);
+        stick.type = Image.Type.Filled; stick.fillMethod = Image.FillMethod.Vertical; stick.fillOrigin = (int)Image.OriginVertical.Bottom;
+        var incTimer = Txt(p3, "TimeLeft", "00:20:00", 140, ink, 0, 1780, 1080, 150);
+        var incBtn = Hot(p3, "LightButton", 210, 2070, 660, 150);
+        var incLabel = Txt(p3, "LightLabel", "Light Incense", 56, ink, 210, 2070, 660, 150);
+        // Only one duration chip, "Custom time" (just a picture); the round - / + buttons change the minutes
+        Img(p3, "CustomTimeChip", "chip_incense_0_on", 370, 1965, 339, 91);
+        var minusBtn = Hot(p3, "Minus5", 110, 1805, 104, 104);
+        var plusBtn = Hot(p3, "Plus5", 866, 1805, 104, 104);
+        var lightSnd = p3.gameObject.AddComponent&lt;AudioSource&gt;();
+        lightSnd.clip = AssetDatabase.LoadAssetAtPath&lt;AudioClip&gt;(Root + "/Audio/sfx_light_incense.ogg"); lightSnd.playOnAwake = false;
+        var it = p3.gameObject.AddComponent&lt;IncenseTimer&gt;();
+        Set(it, "minusButton", minusBtn); Set(it, "plusButton", plusBtn);
+        Set(it, "mainButton", incBtn); Set(it, "mainButtonText", incLabel); Set(it, "timerText", incTimer);
+        Set(it, "incenseStick", stick); Set(it, "smoke", smoke.rectTransform); Set(it, "lightSound", lightSnd); Set(it, "pageManager", pm);
+
+        // ---------- Page 4: Chant &amp; Calm ----------
+        var p4 = Page(canvas, "Page4_Chant", "bg_05_chant");
+        goButtons.Add(Hot(p4, "BackToHall", 50, 166, 224, 94)); goTargets.Add(1);
+        var cols = new List&lt;TMP_Text&gt;();
+        for (int i = 0; i &lt; 9; i++)
+        {
+            int k = i - 3;
+            var c = Txt(p4, "ScriptureColumn" + (i + 1), "", 56, ink, 624 + (k * 84) - 42, 512, 84, 480);
+            c.font = fontCn;
+            c.alignment = TextAlignmentOptions.Top;
+            cols.Add(c);
+        }
+        var bar = Img(p4, "ProgressBar", "chant_bar", 196, 1081, 688, 20);
+        bar.type = Image.Type.Filled; bar.fillMethod = Image.FillMethod.Horizontal; bar.fillOrigin = (int)Image.OriginHorizontal.Left;
+        var ring = Img(p4, "ProgressRing", "chant_ring", 380, 1240, 320, 320);
+        ring.type = Image.Type.Filled; ring.fillMethod = Image.FillMethod.Radial360; ring.fillOrigin = (int)Image.Origin360.Top; ring.fillClockwise = true;
+        var info = Txt(p4, "LineInfo", "", 26, sub, 0, 1040, 1080, 35);
+        var chT = Txt(p4, "ChantTime", "00:00", 100, ink, 0, 1320, 1080, 100);
+        var chN = Txt(p4, "RoundInfo", "", 34, pink, 0, 1434, 1080, 34);
+        var chBtn = Hot(p4, "ChantButton", 210, 1930, 660, 150);
+        var chLabel = Txt(p4, "ChantLabel", "Start Chanting", 52, ink, 210, 1930, 660, 150);
+        string[] chipNames = { "round_3", "round_7", "round_21", "speed_slow", "speed_mid", "speed_fast" };
+        int[][] chipRects = { new[] { 339, 1650, 129, 91 }, new[] { 470, 1650, 134, 91 }, new[] { 607, 1650, 134, 91 }, new[] { 236, 1750, 189, 91 }, new[] { 427, 1750, 242, 91 }, new[] { 671, 1750, 173, 91 } };
+        var rBtns = new List&lt;Button&gt;(); var rImgs = new List&lt;Image&gt;(); var sBtns = new List&lt;Button&gt;(); var sImgs = new List&lt;Image&gt;();
+        var cOn = new List&lt;Sprite&gt;(); var cOff = new List&lt;Sprite&gt;();
+        for (int i = 0; i &lt; 6; i++)
+        {
+            var r = chipRects[i];
+            var im = Img(p4, chipNames[i], "chip_" + chipNames[i] + "_off", r[0], r[1], r[2], r[3]);
+            var b = im.gameObject.AddComponent&lt;Button&gt;(); b.transition = Selectable.Transition.None; b.targetGraphic = im;
+            if (i &lt; 3) { rBtns.Add(b); rImgs.Add(im); } else { sBtns.Add(b); sImgs.Add(im); }
+            cOn.Add(S("chip_" + chipNames[i] + "_on")); cOff.Add(S("chip_" + chipNames[i] + "_off"));
+        }
+        var muyuSnd = p4.gameObject.AddComponent&lt;AudioSource&gt;();
+        muyuSnd.clip = AssetDatabase.LoadAssetAtPath&lt;AudioClip&gt;(Root + "/Audio/sfx_muyu.ogg"); muyuSnd.playOnAwake = false;
+        var ct = p4.gameObject.AddComponent&lt;ChantTimer&gt;();
+        SetList(ct, "columns", cols); Set(ct, "timerText", chT); Set(ct, "roundText", chN); Set(ct, "progressText", info);
+        Set(ct, "progressRing", ring); Set(ct, "progressBar", bar); Set(ct, "mainButton", chBtn); Set(ct, "mainButtonText", chLabel);
+        SetList(ct, "roundButtons", rBtns); SetList(ct, "roundImages", rImgs); SetList(ct, "speedButtons", sBtns); SetList(ct, "speedImages", sImgs);
+        SetList(ct, "onSprites", cOn); SetList(ct, "offSprites", cOff); Set(ct, "pageManager", pm); Set(ct, "muyuSound", muyuSnd);
+
+        // 4. Wire up the page manager
+        SetList(pm, "pages", new List&lt;GameObject&gt; { p0.gameObject, p1.gameObject, p2.gameObject, p3.gameObject, p4.gameObject });
+        SetList(pm, "goButtons", goButtons);
+        var so = new SerializedObject(pm); var tp = so.FindProperty("goTargets"); tp.arraySize = goTargets.Count;
+        for (int i = 0; i &lt; goTargets.Count; i++) tp.GetArrayElementAtIndex(i).intValue = goTargets[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+        for (int i = 1; i &lt; 5; i++) new[] { p0, p1, p2, p3, p4 }[i].gameObject.SetActive(false);
+
+        // 5. Save the scene and add it to Build Settings
+        string scenePath = Root + "/CloudTempleEN.unity";
+        EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), scenePath);
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };
+        EditorUtility.DisplayDialog("Cloud Temple is ready",
+            "Scene saved to Assets/CloudTempleEN/CloudTempleEN.unity.\n\nSet the Game window to a portrait resolution of 1080 x 2340 (dropdown at the top-left of the Game window, then the + button), then press Play.", "OK");
+    }
+
+    // ===== Helpers =====
+    static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out Color c); return c; }
+    static Sprite S(string name)
+    {
+        string path = Root + "/Art/" + name + ".png";
+        var sp = AssetDatabase.LoadAssetAtPath&lt;Sprite&gt;(path);
+        if (sp == null)
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (o is Sprite) { sp = (Sprite)o; break; }
+        if (sp == null) Debug.LogError("Cloud Temple: image is not a Sprite -&gt; " + path);
+        return sp;
+    }
+
+    static void SetupSprites()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "/Art" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (ti == null) continue;
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.maxTextureSize = 4096;                       // backgrounds are 2340 px tall, the default 2048 would shrink them
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            EditorUtility.SetDirty(ti);
+            ti.SaveAndReimport();
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+        }
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+    }
+
+    static TMP_FontAsset MakeFont(string name)
+    {
+        string path = Root + "/Fonts/" + name + " SDF.asset";
+        var fa = AssetDatabase.LoadAssetAtPath&lt;TMP_FontAsset&gt;(path);
+        if (fa != null) return fa;
+        var src = AssetDatabase.LoadAssetAtPath&lt;Font&gt;(Root + "/Fonts/" + name + ".ttf");
+        // Dynamic font: glyphs are generated on demand, no need to bake thousands of characters up front
+        fa = TMP_FontAsset.CreateFontAsset(src, 90, 9, GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic);
+        fa.name = name + " SDF";
+        AssetDatabase.CreateAsset(fa, path);
+        fa.atlasTextures[0].name = name + " Atlas";
+        AssetDatabase.AddObjectToAsset(fa.atlasTextures[0], fa);
+        fa.material.name = name + " Material";
+        AssetDatabase.AddObjectToAsset(fa.material, fa);
+        AssetDatabase.SaveAssets();
+        return fa;
+    }
+
+    // Place by design coordinates (top-left x, y, width, height); the page is 1080 x 2340
+    static RectTransform Place(Transform parent, string name, float x, float y, float w, float h)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(w, h);
+        rt.anchoredPosition = new Vector2(x + w / 2f - 540f, 1170f - (y + h / 2f));
+        return rt;
+    }
+
+    static RectTransform Page(Transform canvas, string name, string bg)
+    {
+        var rt = Place(canvas, name, 0, 0, 1080, 2340);
+        var im = rt.gameObject.AddComponent&lt;Image&gt;();
+        im.sprite = S(bg);
+        return rt;
+    }
+
+    static Image Img(Transform parent, string name, string sprite, float x, float y, float w, float h)
+    {
+        var im = Place(parent, name, x, y, w, h).gameObject.AddComponent&lt;Image&gt;();
+        im.sprite = S(sprite);
+        return im;
+    }
+
+    // Invisible hit area: the button artwork is already painted into the background
+    static Button Hot(Transform parent, string name, float x, float y, float w, float h)
+    {
+        var im = Place(parent, name, x, y, w, h).gameObject.AddComponent&lt;Image&gt;();
+        im.color = new Color(1, 1, 1, 0);
+        var b = im.gameObject.AddComponent&lt;Button&gt;();
+        b.transition = Selectable.Transition.None;
+        b.targetGraphic = im;
+        return b;
+    }
+
+    static TMP_Text Txt(Transform parent, string name, string text, float size, Color color, float x, float y, float w, float h)
+    {
+        var t = Place(parent, name, x, y, w, h).gameObject.AddComponent&lt;TextMeshProUGUI&gt;();
+        t.font = font;
+        t.fontSize = size;
+        t.color = color;
+        t.alignment = TextAlignmentOptions.Center;
+        t.richText = true;
+        t.raycastTarget = false;
+        t.text = text;
+        return t;
+    }
+
+    static void Set(Object comp, string field, Object value)
+    {
+        var so = new SerializedObject(comp);
+        so.FindProperty(field).objectReferenceValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void SetList&lt;T&gt;(Object comp, string field, IList&lt;T&gt; values) where T : Object
+    {
+        var so = new SerializedObject(comp);
+        var p = so.FindProperty(field);
+        p.arraySize = values.Count;
+        for (int i = 0; i &lt; values.Count; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+}
+</pre></details></div>
+ 
+</article><article class="leaf" id="nineheavens">
+ <div class="lh"><h3>Nine Heavens</h3><span class="zh">九重天</span><span class="when">Project 2 · Nov 5</span></div>
+ <p>A 3D world. You follow a crane to an old sect, take a spirit root test, then walk around a garden collecting qi. At 15 qi the Moon Gate opens and you reach the ending.</p>
+ <div class="gal" data-k="nineheavens"><figure data-src="img/cw/nh-game-map.jpg"><img src="img/cw/nh-game-map.jpg" alt="The Nine Heavens map" loading="lazy"><figcaption>The Nine Heavens map</figcaption></figure></div>
+ <div class="codes" data-c="nineheavens"></div>
+ <div class="log"><h4>Process log</h4><div class="le"><div class="d">Oct 29</div><div><p>Wrote the creative brief. The first idea was called “Seeking the Dao”: a seeker follows a crane into an old sect.</p><div class="pics"><figure data-src="img/tl/p2a.jpg"><img src="img/tl/p2a.jpg" alt="" loading="lazy"></figure><figure data-src="img/tl/p2b.jpg"><img src="img/tl/p2b.jpg" alt="" loading="lazy"></figure></div></div></div><div class="le"><div class="d">Nov 26–27</div><div><p>Designed the spirit root test screen in three styles, then worked on the opening screen until I liked the blue-green one.</p><div class="pics"><figure data-src="img/tl/p2c.jpg"><img src="img/tl/p2c.jpg" alt="" loading="lazy"></figure><figure data-src="img/tl/p2e.jpg"><img src="img/tl/p2e.jpg" alt="" loading="lazy"></figure><figure data-src="img/tl/p2g.jpg"><img src="img/tl/p2g.jpg" alt="" loading="lazy"></figure></div></div></div><div class="le"><div class="d">Dec 3</div><div><p>Turned the map into 3D floating islands. Changed the island shapes, rebuilt the cloud stairs, and kept adjusting until version 12.</p><div class="pics"><figure data-src="img/cw/nh-l-map1.jpg"><img src="img/cw/nh-l-map1.jpg" alt="" loading="lazy"></figure><figure data-src="img/cw/nh-l-map5.jpg"><img src="img/cw/nh-l-map5.jpg" alt="" loading="lazy"></figure><figure data-src="img/cw/nh-l-stair.jpg"><img src="img/cw/nh-l-stair.jpg" alt="" loading="lazy"></figure></div></div></div></div>
+</article></div>
 </section>
 
 
 
 <div id="lb"><img alt=""></div>
 
-<script src="baked.js"></script>
 <script>
-{
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const I=(src,cap)=>({src:'img/cw/'+src+'.jpg',cap});
-const W=[
- {k:'trivia',t:'Animal Trivia',zh:'',d:'Sep 3 – Sep 8',p:'My first Unity script. It asks four questions about Chinese culture, like “What drink is China famous for?”. You type your answer, and the game keeps your score until the end.',img:[]},
- {k:'magic8',t:'Magic 8 Ball',zh:'',d:'Sep 10 – Sep 15',p:'You press Shake, the ball shakes, and it gives you a random answer. I added my own answers so there are 10 in total, like “Maybe” and “Without a doubt”.',img:[]},
- {k:'mixmatch',t:'Mix & Match',zh:'',d:'Sep 17',p:'Pick one animal from each side and press Generate to see the mash-up. I finished all nine combinations and added a start screen.',img:[I('mm-dragonlion','Dragon + Lion'),I('mm-eaglepanda','Eagle + Panda'),I('mm-turtleshark','Turtle + Shark')]},
- {k:'cloudtemple',t:'Cloud Temple',zh:'云上庙',d:'Project 1 · Oct 1',p:'A small temple app for a calm break. You can draw a fortune lot, light a stick of incense as a timer, or chant along with a scrolling sutra.',img:[I('ct-01','Opening'),I('ct-02',"Masters' Hall"),I('ct-03','Draw a Lot'),I('ct-04a','Incense Timer'),I('ct-04b','Chanting Timer'),I('m8','Fortune sticks, landscape version')]},
- {k:'nineheavens',t:'Nine Heavens',zh:'九重天',d:'Project 2 · Nov 5',p:'A 3D world. You follow a crane to an old sect, take a spirit root test, then walk around a garden collecting qi. At 15 qi the Moon Gate opens and you reach the ending.',img:[I('nh-game-map','The Nine Heavens map')],
-  log:[
-   {d:'Oct 29',p:'Wrote the creative brief. The first idea was called “Seeking the Dao”: a seeker follows a crane into an old sect.',img:['tl/p2a','tl/p2b']},
-   {d:'Nov 26–27',p:'Designed the spirit root test screen in three styles, then worked on the opening screen until I liked the blue-green one.',img:['tl/p2c','tl/p2e','tl/p2g']},
-   {d:'Dec 3',p:'Turned the map into 3D floating islands. Changed the island shapes, rebuilt the cloud stairs, and kept adjusting until version 12.',img:['cw/nh-l-map1','cw/nh-l-map5','cw/nh-l-stair']}]}];
-const leaves=document.getElementById('leaves');
-leaves.innerHTML=W.map(w=>`<article class="leaf" id="${w.k}">
- <div class="lh"><h3>${esc(w.t)}</h3>${w.zh?`<span class="zh">${w.zh}</span>`:''}<span class="when">${esc(w.d)}</span></div>
- <p>${esc(w.p)}</p>
- <div class="gal" data-k="${w.k}"></div>
- <div class="codes" data-c="${w.k}"></div>
- ${w.log?`<div class="log"><h4>Process log</h4>${w.log.map(e=>`<div class="le"><div class="d">${e.d}</div><div><p>${esc(e.p)}</p><div class="pics">${e.img.map(i=>`<figure data-src="img/${i}.jpg"><img src="img/${i}.jpg" alt="" loading="lazy"></figure>`).join('')}</div></div></div>`).join('')}</div>`:''}
-</article>`).join('');
-
-const BK=window.BAKED||{media:{},code:{}};const code=Object.assign({},BK.code);
-function renderCode(k){const c=leaves.querySelector(`[data-c="${k}"]`);c.innerHTML=(code[k]||[]).map((f,i)=>`<details class="code"><summary><span class="nm">${esc(f.name)}</span><button class="cbtn" data-copy="${k}" data-i="${i}">Copy</button>${editor?`<button class="cbtn" data-rmc="${k}" data-i="${i}" >Delete</button>`:''}</summary><pre>${esc(f.text)}</pre></details>`).join('')}
-const media=Object.assign({},BK.media);let editor=false,db=null,assets=null;
-function render(k){
- const w=W.find(x=>x.k===k),g=leaves.querySelector(`.gal[data-k="${k}"]`);
- const ups=(media[k]||[]).map((m,i)=>{
-  const rm=editor?`<button class="rm" data-rm="${k}" data-i="${i}" aria-label="Remove">×</button>`:'';
-  const cap=esc(m.name||'');
-  const u=m.src||('/_blob/'+encodeURIComponent(m.id));
-  if(m.kind==='video')return `<figure><video src="${esc(u)}" controls playsinline preload="metadata"></video><figcaption>${cap}</figcaption>${rm}</figure>`;
-  if(m.kind==='image')return `<figure data-src="${esc(u)}"><img src="${esc(u)}" alt="${cap}"><figcaption>${cap}</figcaption>${rm}</figure>`;
-  if(m.kind==='link'&&/^https:\/\//.test(m.url))return `<figure><a class="lnk" href="${esc(m.url)}" target="_blank" rel="noopener">▶ Watch the video</a><figcaption>${cap}</figcaption>${rm}</figure>`;
-  return '';}).join('');
- const imgs=w.img.map(i=>`<figure data-src="${i.src}"><img src="${i.src}" alt="${esc(i.cap)}" loading="lazy"><figcaption>${esc(i.cap)}</figcaption></figure>`).join('');
- g.innerHTML=ups+imgs;g.style.display=(ups||imgs)?'':'none';
-}
-W.forEach(w=>{render(w.k);renderCode(w.k)});
-
-const lb=document.getElementById('lb');
-const zoom=e=>{const f=e.target.closest('figure[data-src]');if(!f||e.target.closest('.rm'))return;lb.querySelector('img').src=f.dataset.src;lb.classList.add('show')};
-leaves.addEventListener('click',zoom);lb.addEventListener('click',()=>lb.classList.remove('show'));
-addEventListener('keydown',e=>{if(e.key=='Escape')lb.classList.remove('show')});
-
-const st=(k,msg,err)=>{const el=leaves.querySelector(`[data-st="${k}"]`);el.textContent=msg;el.classList.toggle('err',!!err)};
-async function save(k,list,okMsg){
- try{await db.doc('media/'+k).set({items:list,updated:Date.now()});media[k]=list;render(k);st(k,okMsg)}
- catch(e){st(k,'Could not save: '+(e&&e.message||'try again'),true)}
-}
-async function saveCode(k,list,msg){
- try{await db.doc('code/'+k).set({files:list,updated:Date.now()});code[k]=list;renderCode(k);st(k,msg)}
- catch(e){st(k,'Could not save: '+(e&&e.message||'the files may be too big'),true)}
-}
-leaves.addEventListener('change',async e=>{
- if(e.target.dataset.code){const k=e.target.dataset.code,fs=[...e.target.files];e.target.value='';if(!fs.length)return;
-  const add=[];for(const f of fs){if(f.size>150*1024){st(k,f.name+' is too big (over 150 KB).',true);return}add.push({name:f.name,text:await f.text()})}
-  const list=(code[k]||[]).filter(x=>!add.some(a=>a.name===x.name)).concat(add);
-  await saveCode(k,list,add.length+' code file'+(add.length>1?'s':'')+' added.');return}
-
- const inp=e.target;if(inp.type!=='file'||!inp.files[0])return;const k=inp.dataset.k,f=inp.files[0];inp.value='';
- if(/\.mov$/i.test(f.name)||f.type==='video/quicktime'){st(k,'MOV videos do not play in most browsers. Convert it to MP4 first, then upload the MP4.',true);return}
- if(f.size>20*1024*1024){st(k,`This file is ${(f.size/1048576).toFixed(0)} MB. The limit is 20 MB, so compress it or paste a YouTube / Drive link.`,true);return}
- st(k,'Uploading '+f.name+'…');
- try{const r=await assets.upload(f);const kind=f.type.startsWith('video')?'video':'image';
-  await save(k,[...(media[k]||[]),{kind,id:r.id,name:f.name.replace(/\.[^.]+$/,''),at:Date.now()}],'Uploaded.')}
- catch(err){st(k,'Upload failed: '+(err&&err.message||'try again'),true)}
+(function(){
+var lb=document.getElementById('lb');
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var cp=t.closest?t.closest('[data-copy]'):null;
+ if(cp){e.preventDefault();var pre=cp.parentNode.parentNode.querySelector('pre');var txt=pre?pre.textContent:'';
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1500)})}return}
+ var f=t.closest?t.closest('figure[data-src]'):null;
+ if(f&&t.tagName==='IMG'){lb.querySelector('img').src=f.getAttribute('data-src');lb.classList.add('show');return}
+ if(t.closest&&t.closest('#lb')){lb.classList.remove('show')}
 });
-leaves.addEventListener('click',e=>{
- const cp=e.target.closest('[data-copy]');
- if(cp){e.preventDefault();const f=(code[cp.dataset.copy]||[])[+cp.dataset.i];navigator.clipboard.writeText(f?f.text:'').then(()=>{cp.textContent='Copied'},()=>{cp.textContent='Select to copy'});setTimeout(()=>cp.textContent='Copy',1500);return}
- const rc=e.target.closest('[data-rmc]');
- if(rc){e.preventDefault();const k=rc.dataset.rmc,list=(code[k]||[]).slice();list.splice(+rc.dataset.i,1);saveCode(k,list,'Removed.');return}
- const a=e.target.closest('[data-add]');
- if(a){const k=a.dataset.add,inp=leaves.querySelector(`input[type=url][data-k="${k}"]`),u=inp.value.trim();
-  if(!/^https:\/\//.test(u)){st(k,'Paste a full link that starts with https://',true);return}
-  inp.value='';save(k,[...(media[k]||[]),{kind:'link',url:u,name:'Video',at:Date.now()}],'Link added.');return}
- const r=e.target.closest('[data-rm]');
- if(r){const k=r.dataset.rm,i=+r.dataset.i,list=(media[k]||[]).slice(),m=list.splice(i,1)[0];
-  save(k,list,'Removed.').then(()=>{if(m&&m.id&&assets)assets.delete(m.id).catch(()=>{})})}
-});
-
-
-
-}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('show')});
+})();
 </script>
-</body>
-</html>
+
+
+</body></html>
