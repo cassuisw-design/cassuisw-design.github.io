@@ -123,7 +123,7 @@ footer p{max-width:66ch;margin:6px auto}
   </div>
 </header>
 <nav aria-label="Sections">
-  <a href="#trivia">Trivia</a><a href="#magic8">Magic 8 Ball</a><a href="#mixmatch">Mix &amp; Match</a><a href="#cloudtemple">Cloud Temple</a><a href="#nineheavens">Nine Heavens</a>
+  <a href="#trivia">Trivia</a><a href="#magic8">Magic 8 Ball</a><a href="#mixmatch">Mix &amp; Match</a><a href="#cloudtemple">Cloud Temple</a><a href="#nineheavens">Nine Heavens</a><a href="#spiritpearl">Spirit Pearl Cannon</a>
 </nav>
 
 <section id="coursework" class="band">
@@ -1062,6 +1062,776 @@ public static class BuildCloudTempleEN
  <div class="gal" data-k="nineheavens"><figure data-src="img/cw/nh-game-map.jpg"><img src="img/cw/nh-game-map.jpg" alt="The Nine Heavens map" loading="lazy"><figcaption>The Nine Heavens map</figcaption></figure></div>
  <div class="codes" data-c="nineheavens"></div>
  <div class="log"><h4>Process log</h4><div class="le"><div class="d">Oct 29</div><div><p>Wrote the creative brief. The first idea was called “Seeking the Dao”: a seeker follows a crane into an old sect.</p><div class="pics"><figure data-src="img/tl/p2a.jpg"><img src="img/tl/p2a.jpg" alt="" loading="lazy"></figure><figure data-src="img/tl/p2b.jpg"><img src="img/tl/p2b.jpg" alt="" loading="lazy"></figure></div></div></div><div class="le"><div class="d">Nov 26–27</div><div><p>Designed the spirit root test screen in three styles, then worked on the opening screen until I liked the blue-green one.</p><div class="pics"><figure data-src="img/tl/p2c.jpg"><img src="img/tl/p2c.jpg" alt="" loading="lazy"></figure><figure data-src="img/tl/p2e.jpg"><img src="img/tl/p2e.jpg" alt="" loading="lazy"></figure><figure data-src="img/tl/p2g.jpg"><img src="img/tl/p2g.jpg" alt="" loading="lazy"></figure></div></div></div><div class="le"><div class="d">Dec 3</div><div><p>Turned the map into 3D floating islands. Changed the island shapes, rebuilt the cloud stairs, and kept adjusting until version 12.</p><div class="pics"><figure data-src="img/cw/nh-l-map1.jpg"><img src="img/cw/nh-l-map1.jpg" alt="" loading="lazy"></figure><figure data-src="img/cw/nh-l-map5.jpg"><img src="img/cw/nh-l-map5.jpg" alt="" loading="lazy"></figure><figure data-src="img/cw/nh-l-stair.jpg"><img src="img/cw/nh-l-stair.jpg" alt="" loading="lazy"></figure></div></div></div></div>
+</article><article class="leaf" id="spiritpearl">
+ <div class="lh"><h3>Spirit Pearl Cannon</h3><span class="zh">灵珠炮</span><span class="when">Project 3 · Dec 7</span></div>
+ <p>A physics cannon game on a misty lake. You aim the furnace and fire spirit pearls in an arc. Hitting a heart-demon cloud gives +10, lighting a lantern on one of the three islands gives +25, and a pearl that falls in the lake costs 5. You have 90 seconds, and ringing the bronze bell adds 10 more. I built it from the Week 10 cannon example.</p>
+ <div class="gal" data-k="spiritpearl"><figure data-src="img/cw/sp-cover.jpg"><img src="img/cw/sp-cover.jpg" alt="Start screen in Unity" loading="lazy"><figcaption>Start screen in Unity</figcaption></figure><figure data-src="img/cw/sp-screen.jpg"><img src="img/cw/sp-screen.jpg" alt="Game screen design" loading="lazy"><figcaption>Game screen design</figcaption></figure><figure data-src="img/cw/sp-layout.jpg"><img src="img/cw/sp-layout.jpg" alt="Level layout, top view" loading="lazy"><figcaption>Level layout, top view</figcaption></figure></div>
+ <div class="codes" data-c="spiritpearl"><details class="code"><summary><span class="nm">LaunchPearl.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="0">Copy</button></summary><pre>using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using TMPro;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // Spirit Pearl Furnace (adapted from the teacher's Week 10 LaunchBall): aim, set power, launch pearls.
+    // Put it on the Furnace object.
+    //   Move (W/S tilt up and down, A/D turn left and right)
+    //   Next / Previous (2 / 1, or E / Q) more / less power
+    //   Attack (left mouse / Enter) or Jump (Space) fires
+    public class LaunchPearl : MonoBehaviour
+    {
+        [Header("What to shoot")]
+        [SerializeField] GameObject pearlPrefab;   // spirit pearl prefab
+        [SerializeField] Transform barrel;         // the furnace mouth (a cylinder; its long side is its up direction)
+
+        [Header("Power")]
+        [SerializeField] float launchSpeed = 20f;
+        [SerializeField] float minSpeed = 6f;
+        [SerializeField] float maxSpeed = 40f;
+        [SerializeField] float speedChangeRate = 15f;
+
+        [Header("Aiming")]
+        [SerializeField] float aimSpeed = 50f;     // degrees per second
+        [SerializeField] float minAngle = 10f;     // lowest angle
+        [SerializeField] float maxAngle = 80f;     // highest angle
+        [SerializeField] float maxTurn = 55f;      // how far it can turn left or right
+
+        [Header("UI and others")]
+        [SerializeField] TMP_Text powerText;       // "Power 20 · Angle 40°" at the bottom
+        [SerializeField] LineRenderer aimLine;     // aiming line: shows where the pearl will fly
+        [SerializeField] Color aimColor = Color.white;
+        [SerializeField] Color onTargetColor = new Color(0.97f, 0.65f, 0.75f);   // turns pink when on target
+        [SerializeField] GameUI gameUI;
+        [SerializeField] AudioManager audioManager;
+
+        InputAction moveAction;
+        InputAction attackAction;
+        InputAction jumpAction;
+        InputAction nextAction;
+        InputAction previousAction;
+
+        float tiltAngle = 40f;   // furnace angle
+        float turnAngle = 0f;    // left / right direction
+        float coolDown = 0f;     // at least 0.4 s between shots
+
+        void Start()
+        {
+            if (InputSystem.actions != null)
+            {
+                moveAction = InputSystem.actions.FindAction("Move");
+                attackAction = InputSystem.actions.FindAction("Attack");
+                jumpAction = InputSystem.actions.FindAction("Jump");
+                nextAction = InputSystem.actions.FindAction("Next");
+                previousAction = InputSystem.actions.FindAction("Previous");
+            }
+            if (moveAction == null) Debug.LogWarning("Spirit Pearl: no Input Actions found, reading the keyboard directly.");
+            AimBarrel();
+        }
+
+        void Update()
+        {
+            if (!gameUI.IsPlaying) return;   // no control while the intro or hint panel is open
+
+            // --- Aiming ---
+            Vector2 move = moveAction != null ? moveAction.ReadValue&lt;Vector2&gt;() : KeyboardMove();
+            turnAngle += move.x * aimSpeed * Time.deltaTime;
+            tiltAngle += move.y * aimSpeed * Time.deltaTime;
+            turnAngle = Mathf.Clamp(turnAngle, -maxTurn, maxTurn);
+            tiltAngle = Mathf.Clamp(tiltAngle, minAngle, maxAngle);
+            AimBarrel();
+
+            // --- Power ---
+            Keyboard kb = Keyboard.current;
+            bool more = (nextAction != null &amp;&amp; nextAction.IsPressed()) || (kb != null &amp;&amp; (kb.digit2Key.isPressed || kb.eKey.isPressed));
+            bool less = (previousAction != null &amp;&amp; previousAction.IsPressed()) || (kb != null &amp;&amp; (kb.digit1Key.isPressed || kb.qKey.isPressed));
+            if (more) { launchSpeed += speedChangeRate * Time.deltaTime; }   // 2 or E
+            if (less) { launchSpeed -= speedChangeRate * Time.deltaTime; }   // 1 or Q
+            launchSpeed = Mathf.Clamp(launchSpeed, minSpeed, maxSpeed);
+
+            // --- Firing ---
+            coolDown -= Time.deltaTime;
+            bool firePressed = (attackAction != null &amp;&amp; attackAction.WasPressedThisFrame())
+                || (jumpAction != null &amp;&amp; jumpAction.WasPressedThisFrame())
+                || (attackAction == null &amp;&amp; kb != null &amp;&amp; kb.spaceKey.wasPressedThisFrame);
+            bool justStarted = Time.unscaledTime - gameUI.StartTime &lt; 0.2f;   // the click on the Begin button doesn't fire
+            if (firePressed &amp;&amp; coolDown &lt;= 0 &amp;&amp; !justStarted &amp;&amp; !ClickedOnSomething())
+            {
+                Fire();
+            }
+
+            DrawAimLine();
+            powerText.text = "Power " + launchSpeed.ToString("0") + " · Angle " + tiltAngle.ToString("0") + "°";
+        }
+
+        // Backup if the project has no Input Actions: read W/A/S/D straight from the keyboard
+        Vector2 KeyboardMove()
+        {
+            Keyboard kb = Keyboard.current;
+            if (kb == null) return Vector2.zero;
+            float x = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
+            float y = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
+            return new Vector2(x, y);
+        }
+
+        void AimBarrel()
+        {
+            barrel.rotation = Quaternion.Euler(90f - tiltAngle, turnAngle, 0f);   // the cylinder stands upright by default, so tip it forward (90 - tilt)
+        }
+
+        void Fire()
+        {
+            Vector3 direction = barrel.up;                                // where the furnace mouth points
+            Vector3 startPosition = barrel.position + direction * 1.5f;   // spawn just outside the mouth
+            GameObject pearl = Instantiate(pearlPrefab, startPosition, Quaternion.identity);
+            pearl.GetComponent&lt;Rigidbody&gt;().linearVelocity = direction * launchSpeed;   // set the starting speed; gravity makes the arc
+            audioManager.playClip("fire");
+            coolDown = 0.4f;
+        }
+
+        // don't fire when the mouse clicks a button or the stele (that click opens the hint)
+        bool ClickedOnSomething()
+        {
+            if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return false;
+            if (EventSystem.current != null &amp;&amp; EventSystem.current.IsPointerOverGameObject()) return true;
+
+            Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+            RaycastHit hit;
+            return Physics.Raycast(ray, out hit, 100f, ~0, QueryTriggerInteraction.Ignore) &amp;&amp; hit.collider.CompareTag("Clickable");
+        }
+
+        // Aiming line: use the projectile formula to find where the pearl will be over the next 3 seconds,
+        // stopping at the lake. If the line passes through a demon cloud, an unlit lantern or the bell,
+        // it turns pink = on target.
+        void DrawAimLine()
+        {
+            if (aimLine == null) return;
+
+            Vector3 p0 = barrel.position + barrel.up * 1.5f;
+            Vector3 v0 = barrel.up * launchSpeed;
+            List&lt;Vector3&gt; points = new List&lt;Vector3&gt;();
+            bool onTarget = false;
+
+            for (int i = 0; i &lt; 40; i++)
+            {
+                float t = i * 0.08f;
+                Vector3 p = p0 + v0 * t + 0.5f * Physics.gravity * t * t;
+                points.Add(p);
+                if (p.y &lt; 0f) break;
+
+                foreach (Collider c in Physics.OverlapSphere(p, 0.5f, ~0, QueryTriggerInteraction.Collide))
+                {
+                    if (c.CompareTag("Demon") || c.CompareTag("Bell")) onTarget = true;
+                    if (c.CompareTag("Lantern"))
+                    {
+                        Lantern lantern = c.GetComponent&lt;Lantern&gt;();
+                        if (lantern != null &amp;&amp; !lantern.IsLit) onTarget = true;
+                    }
+                }
+            }
+
+            aimLine.positionCount = points.Count;
+            aimLine.SetPositions(points.ToArray());
+            Color color = onTarget ? onTargetColor : aimColor;
+            aimLine.startColor = color;
+            aimLine.endColor = color;
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">SpiritPearl.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="1">Copy</button></summary><pre>using UnityEngine;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // On the spirit pearl prefab (adapted from the Week 10 CannonBallDestroy).
+    // After a pearl is launched, this decides what it hit:
+    //   Demon   (heart-demon cloud) → +10, good sound
+    //   Lantern (island lantern)    → lights it, +25, shows the island's story
+    //   Bell    (bronze bell)       → incense +10 seconds
+    //   Floor   (the lake)          → a downward ray finds the lake: splash, −5, bad sound
+    public class SpiritPearl : MonoBehaviour
+    {
+        [SerializeField] float raycastDistance = 0.6f;   // how far down to check for the lake
+        [SerializeField] GameObject splashVFX;           // optional: the teacher's splash prefab
+
+        Score score;
+        AudioManager audioManager;
+        GameUI gameUI;
+        DemonPlacement placement;
+        IncenseTimer timer;
+        bool done = false;   // count only one hit, even if two things are touched at once
+
+        void Awake()
+        {
+            // The pearl is spawned at runtime, so scene objects can't be dragged into it in the Inspector.
+            // Find them here instead.
+            score = FindFirstObjectByType&lt;Score&gt;();
+            audioManager = FindFirstObjectByType&lt;AudioManager&gt;();
+            gameUI = FindFirstObjectByType&lt;GameUI&gt;();
+            placement = FindFirstObjectByType&lt;DemonPlacement&gt;();
+            timer = FindFirstObjectByType&lt;IncenseTimer&gt;();
+        }
+
+        // Demon clouds, lanterns and the bell are triggers: called when the pearl flies into one
+        void OnTriggerEnter(Collider other)
+        {
+            if (done) return;
+
+            if (other.CompareTag("Demon"))
+            {
+                done = true;
+                score.AddScore(10);
+                audioManager.playClip("good");
+                gameUI.Toast("Demon cleared +10");
+                placement.DemonCleared(other.gameObject);
+                Destroy(gameObject);
+            }
+            else if (other.CompareTag("Lantern"))
+            {
+                Lantern lantern = other.GetComponent&lt;Lantern&gt;();
+                if (lantern != null &amp;&amp; !lantern.IsLit)
+                {
+                    done = true;
+                    lantern.LightUp(score, audioManager, gameUI);
+                    Destroy(gameObject);
+                }
+            }
+            else if (other.CompareTag("Bell"))
+            {
+                BronzeBell bell = other.GetComponent&lt;BronzeBell&gt;();
+                if (bell != null)
+                {
+                    done = true;
+                    bell.Ring(timer, audioManager, gameUI);
+                    Destroy(gameObject);
+                }
+            }
+        }
+
+        // Physics checks go in FixedUpdate: like the teacher's CannonBallDestroy, cast a ray down from the pearl
+        void FixedUpdate()
+        {
+            RaycastHit hit;
+            Debug.DrawRay(transform.position, Vector3.down * raycastDistance, Color.red);
+            if (!done &amp;&amp; Physics.Raycast(transform.position, Vector3.down, out hit, raycastDistance, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider.CompareTag("Floor"))
+                {
+                    done = true;
+                    score.SubtractScore(5);
+                    audioManager.playClip("bad");
+                    gameUI.Toast("Spirit energy lost in the lake −5");
+                    if (splashVFX != null)
+                    {
+                        GameObject splash = Instantiate(splashVFX, hit.point, Quaternion.identity);
+                        splash.SendMessage("DestroySplash", SendMessageOptions.DontRequireReceiver);   // the teacher's SplashDestroy
+                        Destroy(splash, 3f);
+                    }
+                    Destroy(gameObject);
+                }
+            }
+            if (transform.position.y &lt; -10f) Destroy(gameObject);   // fell out of the world
+        }
+
+        // Hit an island, a hill or a boundary wall: the pearl shatters, no penalty
+        void OnCollisionEnter(Collision collision)
+        {
+            if (!collision.collider.CompareTag("Floor")) Destroy(gameObject);
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">Score.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="2">Copy</button></summary><pre>using UnityEngine;
+using TMPro;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // Score (Week 8 lesson): the player's cultivation points. Put it on GameManager.
+    public class Score : MonoBehaviour
+    {
+        [SerializeField] TMP_Text scoreText;   // "Cultivation 0" at the top of the screen
+        int score = 0;
+
+        public int Value { get { return score; } }   // the ending panel reads the final score
+
+        void Start()
+        {
+            ShowScore();
+        }
+
+        public void AddScore(int amount)
+        {
+            score = score + amount;
+            ShowScore();
+        }
+
+        public void SubtractScore(int amount)
+        {
+            score = score - amount;
+            ShowScore();
+        }
+
+        void ShowScore()
+        {
+            scoreText.text = "Cultivation " + score.ToString();
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">Lantern.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="3">Copy</button></summary><pre>using UnityEngine;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // On each island's lantern (a sphere). A spirit pearl lights it:
+    // it turns gold, its light switches on, the score goes up and the island's story appears.
+    public class Lantern : MonoBehaviour
+    {
+        [SerializeField] string islandName = "Lotus Ferry";
+        [TextArea(2, 4)] [SerializeField] string story = "The lantern glows again.";
+        [SerializeField] Color litColor = new Color(1f, 0.82f, 0.48f);   // gold when lit
+        [SerializeField] Light lampLight;                                 // point light on a child object, off at the start
+
+        bool lit = false;
+        public bool IsLit { get { return lit; } }
+
+        public void LightUp(Score score, AudioManager audioManager, GameUI gameUI)
+        {
+            if (lit) return;   // already lit: no more points
+            lit = true;
+
+            GetComponent&lt;Renderer&gt;().material.color = litColor;
+            if (lampLight != null) lampLight.enabled = true;
+
+            score.AddScore(25);
+            audioManager.playClip("bell");
+            gameUI.LanternLit();
+            gameUI.ShowInfo(islandName + " · Lantern Lit", story);
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">BronzeBell.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="4">Copy</button></summary><pre>using UnityEngine;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // On the bronze bell. When a spirit pearl hits it, it swings, rings, and the incense gets 10 more seconds.
+    public class BronzeBell : MonoBehaviour
+    {
+        [SerializeField] Transform pivot;          // the point on the beam the bell swings around
+        [SerializeField] float addSeconds = 10f;
+
+        float coolDown = 0f;   // can't add time again within 2 seconds
+        float swing = 0f;      // how far it swings; slowly gets smaller
+
+        public void Ring(IncenseTimer timer, AudioManager audioManager, GameUI gameUI)
+        {
+            if (coolDown &gt; 0) return;
+            coolDown = 2f;
+            swing = 1f;
+
+            timer.AddTime(addSeconds);
+            audioManager.playClip("bell");
+            gameUI.Toast("The bell rings · Incense +10s");
+        }
+
+        void Update()
+        {
+            coolDown = coolDown - Time.deltaTime;
+            swing = Mathf.MoveTowards(swing, 0f, Time.deltaTime * 0.6f);
+            if (pivot != null)
+            {
+                pivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 8f) * 25f * swing);
+            }
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">IncenseTimer.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="5">Copy</button></summary><pre>using UnityEngine;
+using TMPro;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // Timer (Week 8 lesson): one stick of incense counts down.
+    // When it burns out, the ending panel opens. Put it on GameManager.
+    public class IncenseTimer : MonoBehaviour
+    {
+        [SerializeField] TMP_Text timerText;     // "Incense 90s" at the top of the screen
+        [SerializeField] float totalTime = 90f;  // how many seconds one stick of incense lasts
+        [SerializeField] GameUI gameUI;
+
+        float timeLeft;
+        bool running = false;
+
+        void Start()
+        {
+            timeLeft = totalTime;
+            ShowTime();
+        }
+
+        // The incense is only lit after the player presses Begin
+        public void StartTimer()
+        {
+            running = true;
+        }
+
+        // Ringing the bronze bell adds time
+        public void AddTime(float seconds)
+        {
+            timeLeft = timeLeft + seconds;
+            ShowTime();
+        }
+
+        void Update()
+        {
+            if (!running) return;
+
+            timeLeft = timeLeft - Time.deltaTime;   // subtract the time that passed this frame
+            if (timeLeft &lt;= 0)
+            {
+                timeLeft = 0;
+                running = false;
+                gameUI.ShowEnding();                 // incense burned out: the trial is over
+            }
+            ShowTime();
+        }
+
+        void ShowTime()
+        {
+            timerText.text = "Incense " + Mathf.CeilToInt(timeLeft) + "s";
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">DemonPlacement.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="6">Copy</button></summary><pre>using System.Collections.Generic;
+using UnityEngine;
+using TMPro;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // ObjectPlacement (Week 8 lesson): a for loop places heart-demon clouds at random spots over the lake.
+    // Clouds stay away from the islands and from each other. When all are cleared, a new wave appears.
+    public class DemonPlacement : MonoBehaviour
+    {
+        [SerializeField] GameObject demonPrefab;   // the heart-demon cloud prefab
+        [SerializeField] int count = 6;            // clouds per wave
+        [SerializeField] Transform[] islands;      // the three islands; clouds keep their distance
+        [SerializeField] TMP_Text countText;       // "Demons 6" at the top of the screen
+        [SerializeField] GameUI gameUI;
+
+        List&lt;GameObject&gt; demons = new List&lt;GameObject&gt;();
+
+        void Start()
+        {
+            PlaceDemons();
+        }
+
+        public void PlaceDemons()
+        {
+            for (int i = 0; i &lt; count; i++)
+            {
+                Vector3 position = FindSpot();
+                GameObject demon = Instantiate(demonPrefab, position, Quaternion.identity, transform);
+                demons.Add(demon);
+            }
+            ShowCount();
+        }
+
+        // Look for a free random spot: try up to 50 times
+        Vector3 FindSpot()
+        {
+            Vector3 position = Vector3.zero;
+            for (int tries = 0; tries &lt; 50; tries++)
+            {
+                float x = Random.Range(-9f, 9f);     // left / right
+                float y = Random.Range(2.5f, 5.5f);  // height
+                float z = Random.Range(3f, 16f);     // distance (close enough to the furnace to be reachable)
+                position = new Vector3(x, y, z);
+                if (IsFree(position)) break;
+            }
+            return position;
+        }
+
+        bool IsFree(Vector3 position)
+        {
+            foreach (Transform island in islands)
+            {
+                Vector2 a = new Vector2(position.x, position.z);
+                Vector2 b = new Vector2(island.position.x, island.position.z);
+                if (Vector2.Distance(a, b) &lt; 4.5f) return false;   // too close to an island
+            }
+            foreach (GameObject other in demons)
+            {
+                if (other != null &amp;&amp; Vector3.Distance(other.transform.position, position) &lt; 3.5f) return false;   // too close to another cloud
+            }
+            return true;
+        }
+
+        // Called when a spirit pearl hits a cloud
+        public void DemonCleared(GameObject demon)
+        {
+            demons.Remove(demon);
+            Destroy(demon);
+            ShowCount();
+
+            if (demons.Count == 0)
+            {
+                gameUI.Toast("The lake is clear... the demons return!");
+                Invoke("PlaceDemons", 1f);   // a new wave after 1 second
+            }
+        }
+
+        void ShowCount()
+        {
+            countText.text = "Demons " + demons.Count;
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">DemonFloat.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="7">Copy</button></summary><pre>using UnityEngine;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // On the heart-demon cloud prefab: makes the cloud drift gently up and down.
+    public class DemonFloat : MonoBehaviour
+    {
+        [SerializeField] float height = 0.3f;   // how far it drifts
+        float baseY;
+        float phase;
+
+        void Start()
+        {
+            baseY = transform.position.y;
+            phase = Random.Range(0f, 6f);       // each cloud drifts at its own rhythm
+        }
+
+        void Update()
+        {
+            Vector3 p = transform.position;
+            p.y = baseY + Mathf.Sin(Time.time + phase) * height;
+            transform.position = p;
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">SteleClick.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="8">Copy</button></summary><pre>using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // Raycasting (Week 8 lesson): shoot a ray from the camera through the mouse position.
+    // If it hits an object tagged Clickable (the stele), show its hint. Put it on GameManager.
+    public class SteleClick : MonoBehaviour
+    {
+        [SerializeField] GameUI gameUI;
+        [SerializeField] float rayDistance = 100f;
+
+        void Update()
+        {
+            if (!gameUI.IsPlaying) return;
+            if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
+
+            Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+            RaycastHit hit;
+            // QueryTriggerInteraction.Ignore: ignore triggers such as the demon clouds
+            if (Physics.Raycast(ray, out hit, rayDistance, ~0, QueryTriggerInteraction.Ignore))
+            {
+                Debug.DrawRay(ray.origin, ray.direction * rayDistance, Color.yellow, 1f);
+                if (hit.collider.CompareTag("Clickable"))
+                {
+                    HintStone stone = hit.collider.GetComponent&lt;HintStone&gt;();
+                    if (stone != null) gameUI.ShowInfo(stone.title, stone.hint);
+                }
+            }
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">HintStone.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="9">Copy</button></summary><pre>using UnityEngine;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // On the stone stele: stores the hint text. When the mouse clicks it (SteleClick), the text is shown.
+    // The object's Tag must be Clickable.
+    public class HintStone : MonoBehaviour
+    {
+        public string title = "The Stele of the Way";
+        [TextArea(2, 5)] public string hint = "For far islands, aim higher and add more power.";
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">AudioManager.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="10">Copy</button></summary><pre>using UnityEngine;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // AudioManager (Week 8 lesson): every sound effect in the game is played from here.
+    // Put it on the AudioManager object (it needs an Audio Source with Play On Awake unticked).
+    public class AudioManager : MonoBehaviour
+    {
+        AudioSource audioSource;
+        [SerializeField] AudioClip good;   // good sound: a heart-demon cloud breaks
+        [SerializeField] AudioClip bad;    // bad sound: a pearl falls into the lake
+        [SerializeField] AudioClip fire;   // launching a spirit pearl
+        [SerializeField] AudioClip bell;   // bell: lighting a lantern, ringing the bronze bell
+
+        void Awake()
+        {
+            audioSource = GetComponent&lt;AudioSource&gt;();
+        }
+
+        // Other scripts call audioManager.playClip("good") to play a sound
+        public void playClip(string clip)
+        {
+            if (clip == "good") Play(good);
+            else if (clip == "bad") Play(bad);
+            else if (clip == "fire") Play(fire);
+            else if (clip == "bell") Play(bell);
+        }
+
+        void Play(AudioClip c)
+        {
+            if (c != null) audioSource.PlayOneShot(c);   // PlayOneShot lets several sounds overlap
+        }
+    }
+}
+</pre></details><details class="code"><summary><span class="nm">GameUI.cs</span><button class="cbtn" data-copy="spiritpearl" data-i="11">Copy</button></summary><pre>using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using TMPro;
+
+// Everything is inside a namespace so these names never clash with
+// scripts of the same name from class (Score, AudioManager, ...).
+namespace SpiritPearlGame
+{
+    // Controls every panel: the intro, hints / island stories, the ending rank, and pop-up messages.
+    // Put it on GameManager. While a panel is open, Time.timeScale = 0 pauses the game.
+    public class GameUI : MonoBehaviour
+    {
+        [Header("Panels")]
+        [SerializeField] GameObject introPanel;   // intro: title, story, controls, goal
+        [SerializeField] GameObject infoPanel;    // hint / island story
+        [SerializeField] GameObject endPanel;     // ending
+
+        [Header("Text")]
+        [SerializeField] TMP_Text infoTitle;
+        [SerializeField] TMP_Text infoBody;
+        [SerializeField] TMP_Text toastText;      // short message that pops up near the top
+        [SerializeField] TMP_Text lampText;       // "Lanterns 0/3" at the top
+        [SerializeField] TMP_Text rankText;       // ending: Golden Core / Foundation / Qi Refining
+        [SerializeField] TMP_Text endScoreText;
+        [SerializeField] TMP_Text rankDescText;
+
+        [Header("Others")]
+        [SerializeField] Score score;
+        [SerializeField] IncenseTimer timer;
+        [SerializeField] AudioSource bgm;         // background music: Cloud Temple theme
+        [SerializeField] int lanternTotal = 3;
+
+        int litCount = 0;
+        bool playing = false;
+        float startTime = -10f;
+
+        // Playing, and no hint panel open
+        public bool IsPlaying { get { return playing &amp;&amp; !infoPanel.activeSelf; } }
+        public float StartTime { get { return startTime; } }
+
+        void Start()
+        {
+            introPanel.SetActive(true);
+            infoPanel.SetActive(false);
+            endPanel.SetActive(false);
+            toastText.text = "";
+            ShowLamps();
+            Time.timeScale = 0f;   // pause until the player has read the intro
+        }
+
+        // "Begin" button
+        public void StartGame()
+        {
+            introPanel.SetActive(false);
+            playing = true;
+            startTime = Time.unscaledTime;
+            Time.timeScale = 1f;
+            timer.StartTimer();
+            if (bgm != null &amp;&amp; !bgm.isPlaying) bgm.Play();
+        }
+
+        public void ShowInfo(string title, string body)
+        {
+            infoTitle.text = title;
+            infoBody.text = body;
+            infoPanel.SetActive(true);
+            Time.timeScale = 0f;
+        }
+
+        // "Continue" button
+        public void CloseInfo()
+        {
+            infoPanel.SetActive(false);
+            startTime = Time.unscaledTime;   // the button click doesn't fire the furnace
+            if (playing) Time.timeScale = 1f;
+        }
+
+        public void LanternLit()
+        {
+            litCount++;
+            ShowLamps();
+        }
+
+        void ShowLamps()
+        {
+            lampText.text = "Lanterns " + litCount + "/" + lanternTotal;
+        }
+
+        public void Toast(string message)
+        {
+            StopAllCoroutines();
+            StartCoroutine(ToastRoutine(message));
+        }
+
+        IEnumerator ToastRoutine(string message)
+        {
+            toastText.text = message;
+            yield return new WaitForSecondsRealtime(1.2f);   // real time, so it also disappears while paused
+            toastText.text = "";
+        }
+
+        // The incense has burned out
+        public void ShowEnding()
+        {
+            playing = false;
+            infoPanel.SetActive(false);
+            Time.timeScale = 0f;
+
+            int s = score.Value;
+            if (s &gt;= 150) { rankText.text = "Golden Core"; rankDescText.text = "The demons are gone and the lanterns shine."; }
+            else if (s &gt;= 70) { rankText.text = "Foundation"; rankDescText.text = "Your foundation is built. Try another stick."; }
+            else { rankText.text = "Qi Refining"; rankDescText.text = "Calm your mind and try again."; }
+            endScoreText.text = "Cultivation " + s + " · Lanterns " + litCount + "/" + lanternTotal;
+            endPanel.SetActive(true);
+        }
+
+        // "Again" button: reload this scene
+        public void Restart()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+    }
+}
+</pre></details></div>
+ 
 </article></div>
 </section>
 
